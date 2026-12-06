@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+fail() { echo "Arco_Raniel cleanup: $*" >&2; exit 1; }
+trap 'echo "Arco_Raniel cleanup failed at line $LINENO (status $?)." >&2' ERR
+
+mode=${1:-}
+admin=${2:-}
+[[ $EUID == 0 ]] || fail 'root privileges required'
+[[ $admin =~ ^[a-z_][a-z0-9_-]*$ && $admin != root && $admin != liveuser ]] ||
+    fail 'expected a non-live administrator username'
+[[ -s /etc/fstab ]] && ! mountpoint -q /run/archiso/bootmnt ||
+    fail 'expected an installed root without live media mounted'
+case $mode in
+    install)
+        systemd-detect-virt --chroot || fail 'expected Calamares target chroot'
+        ;;
+    recover)
+        case $(systemd-detect-virt --vm) in
+            kvm|qemu) ;;
+            *) fail 'recovery must run inside the installed QEMU guest' ;;
+        esac
+        session=${3:-}
+        [[ -n $session &&
+           $(loginctl show-session "$session" -p Name --value) == "$admin" &&
+           $(loginctl show-session "$session" -p Type --value) == wayland &&
+           $(loginctl show-session "$session" -p Service --value) == sddm &&
+           $(loginctl show-session "$session" -p Active --value) == yes ]] ||
+            fail 'log in through the SDDM greeter first, then run recovery in that Wayland session'
+        ;;
+    *) fail 'expected install or recover mode' ;;
+esac
+
+admin_entry=$(getent passwd "$admin") || fail "missing administrator $admin"
+IFS=: read -r _ _ admin_uid admin_gid _ home shell <<< "$admin_entry"
+[[ $admin_uid -ge 1000 && $admin_uid -lt 65534 && $home == "/home/$admin" &&
+   $(realpath -e -- "$home") == "$home" && -d $home &&
+   $(stat -c '%u:%g' -- "$home") == "$admin_uid:$admin_gid" && -x $shell ]] ||
+    fail "unexpected account or home settings for $admin"
+[[ " $(id -nG "$admin") " == *' wheel '* ]] || fail "$admin lacks wheel membership"
+password_status=$(LC_ALL=C passwd -S "$admin")
+[[ $(awk '{print $2}' <<< "$password_status") == P ]] ||
+    fail "$admin needs a usable password"
+visudo -c
+sudo -l -U "$admin" -- /usr/bin/whoami >/dev/null ||
+    fail "sudo policy denies administrator access for $admin"
+
+if [[ " $(id -nG "$admin") " == *' nopasswdlogin '* ]]; then
+    gpasswd -d "$admin" nopasswdlogin
+fi
+echo "Arco_Raniel cleanup: validated administrator $admin"
+
+shopt -s nullglob
+rm -f -- /etc/sddm.conf.d/10-arco-raniel-autologin.conf{,.disabled}
+for config in /usr/lib/sddm/sddm.conf.d/* /usr/lib/sddm.conf.d/* /etc/sddm.conf.d/* /etc/sddm.conf; do
+    [[ -f $config ]] || continue
+    # SDDM loads every visible regular file in its drop-in directories.
+    configured_users=$(awk '
+        { sub(/#.*/, ""); gsub(/^[[:space:]]+|[[:space:]]+$/, "") }
+        /^\[/ { autologin = ($0 == "[Autologin]") }
+        autologin && /^User[[:space:]]*=/ {
+            sub(/^User[[:space:]]*=[[:space:]]*/, "")
+            if (length) print
+        }
+    ' "$config")
+    [[ -z $configured_users ]] && continue
+    [[ $mode == install && $config == /etc/sddm.conf && $configured_users == "$admin" ]] ||
+        fail "unexpected SDDM autologin in $config"
+    echo "Arco_Raniel cleanup: preserving Calamares autologin selection for $admin"
+done
+
+# The ISO keyring service uses a tmpfs. Initialize the installed keyring
+# before removing that service and without copying its generated private key.
+keyring=/etc/pacman.d/gnupg
+if mountpoint -q "$keyring"; then
+    [[ $mode == recover && -f /etc/systemd/system/etc-pacman.d-gnupg.mount &&
+       $(findmnt -n -M "$keyring" -o FSTYPE) == tmpfs ]] ||
+        fail 'unexpected mount over the installed pacman keyring'
+    systemctl stop pacman-init.service etc-pacman.d-gnupg.mount
+    if mountpoint -q "$keyring"; then
+        fail 'temporary pacman keyring is still mounted'
+    fi
+fi
+echo 'Arco_Raniel cleanup: initializing the persistent Arch package keyring'
+keyring_ready=false
+if pacman-key --init && pacman-key --populate archlinux; then
+    keyring_ready=true
+fi
+if [[ $mode == install ]]; then
+    gpgconf --homedir "$keyring" --kill gpg-agent
+fi
+[[ $keyring_ready == true ]] || fail 'could not initialize the installed Arch package keyring'
+
+live_files=(
+    /etc/systemd/system/getty@tty1.service.d/autologin.conf
+    /etc/systemd/system/arco-raniel-liveuser.service
+    /etc/systemd/system/livecd-talk.service
+    /etc/systemd/system/livecd-alsa-unmuter.service
+    /etc/systemd/system/choose-mirror.service
+    /etc/systemd/system/pacman-init.service
+    /etc/systemd/system/etc-pacman.d-gnupg.mount
+    /etc/systemd/system-generators/systemd-gpt-auto-generator
+    /etc/sudoers.d/10-arco-raniel-liveuser
+    /etc/ssh/sshd_config.d/10-archiso.conf
+    /etc/systemd/system/multi-user.target.wants/sshd.service
+    /usr/local/bin/arco-raniel-liveuser
+    /usr/local/bin/Installation_guide
+    /usr/local/bin/livecd-sound
+    /usr/local/share/livecd-sound/asound.conf.in
+    /usr/local/bin/choose-mirror
+    /usr/local/bin/arco-raniel-prepare-target
+    /root/.automated_script.sh
+    /root/.zlogin
+    /etc/motd
+    /etc/skel/Desktop/Install-Arco-Raniel.desktop
+    /usr/share/applications/arco-raniel-install.desktop
+)
+for unit in arco-raniel-liveuser.service livecd-talk.service livecd-alsa-unmuter.service \
+            choose-mirror.service pacman-init.service etc-pacman.d-gnupg.mount; do
+    live_files+=(/etc/systemd/system/*.wants/"$unit" /etc/systemd/system/*.requires/"$unit")
+done
+rm -f -- "${live_files[@]}"
+runuser -u "$admin" -- rm -f -- "$home/Desktop/Install-Arco-Raniel.desktop"
+
+if live_entry=$(getent passwd liveuser); then
+    IFS=: read -r _ _ live_uid _ _ live_home _ <<< "$live_entry"
+    [[ $live_uid -ge 1000 && $live_uid -lt 65534 && $live_uid != "$admin_uid" &&
+       $live_home == /home/liveuser && ! -L $live_home ]] ||
+        fail 'liveuser has unexpected UID or home; manual review required'
+    if [[ -e $live_home ]]; then
+        [[ -d $live_home && $(realpath -e -- "$live_home") == "$live_home" &&
+           $(stat -c %u -- "$live_home") == "$live_uid" ]] ||
+            fail 'unexpected ownership or path for the live home'
+        # Check for nested mounts too so userdel cannot traverse a mounted tree.
+        if awk '$5 ~ /^\/home\/liveuser(\/|$)/ { found=1 } END { exit !found }' /proc/self/mountinfo; then
+            fail 'a filesystem is mounted in the live home'
+        fi
+        userdel -r liveuser
+    else
+        userdel liveuser
+    fi
+fi
+if getent passwd liveuser >/dev/null || [[ -e /home/liveuser || -L /home/liveuser ]]; then
+    fail 'live account or home remains'
+fi
+for path in "${live_files[@]}"; do
+    [[ ! -e $path && ! -L $path ]] || fail "live-only path remains: $path"
+done
+[[ " $(id -nG "$admin") " != *' nopasswdlogin '* ]] || fail 'passwordless group membership remains'
+visudo -c
+sudo_policy=$(LC_ALL=C sudo -l -U "$admin")
+if [[ $sudo_policy == *NOPASSWD:* || $sudo_policy == *'!authenticate'* ]]; then
+    fail "passwordless sudo policy remains for $admin"
+fi
+sudo -l -U "$admin" -- /usr/bin/whoami >/dev/null
+if [[ $mode == install ]]; then
+    [[ -f /usr/share/wayland-sessions/plasma.desktop ]] || fail 'Plasma Wayland session is missing'
+    for desktop_file in .config/kdeglobals .config/kwinrc \
+                        .config/plasma-org.kde.plasma.desktop-appletsrc \
+                        .config/autostart/raniel-island.desktop \
+                        .config/quickshell/dynamic-island/shell.qml; do
+        path=$home/$desktop_file
+        [[ -f $path && ! -L $path &&
+           $(stat -c '%u:%g' -- "$path") == "$admin_uid:$admin_gid" &&
+           $(find "$path" -perm /022 -print) == "" ]] ||
+            fail "missing or incorrectly owned desktop file: $desktop_file"
+    done
+    [[ $(readlink /etc/systemd/system/display-manager.service) == */sddm.service &&
+       $(readlink /etc/systemd/system/default.target) == */graphical.target ]] ||
+        fail 'expected SDDM and graphical.target in the installed system'
+else
+    systemctl daemon-reload
+fi
+echo 'Arco_Raniel cleanup: installed-system checks passed'

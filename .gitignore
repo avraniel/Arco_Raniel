@@ -1,0 +1,14 @@
+work/
+out/*.iso
+out/*.qcow2
+packages/local-repo/x86_64/*.pkg.tar.*
+packages/local-repo/x86_64/*.db*
+packages/local-repo/x86_64/*.files*
+!packages/local-repo/x86_64/README.md
+out/previous.*/
+out/release-*/
+out/.validate-iso.*/
+archiso/airootfs/opt/arco-raniel/repo/
+packages/aur-sources/*/src/
+packages/aur-sources/*/pkg/
+packages/aur-sources/*/*.tar.*

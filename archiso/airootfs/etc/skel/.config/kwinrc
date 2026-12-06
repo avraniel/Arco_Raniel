@@ -1,0 +1,41 @@
+[Desktops]
+Id_2=42cd9371-fe55-4e7d-b41f-3ab3dd6d2dcb
+Id_3=da202cee-38d5-408c-a304-73f27555bb17
+Id_4=36d00f67-3bc4-4734-979a-e7fdf4bba77b
+Id_5=d81e55fe-865d-4645-919a-89e91fdf6e9e
+Id_6=b205292d-ba65-47d0-bdea-d48a12158464
+Name_2=Desktop 3
+Name_3=Desktop 4
+Name_4=Desktop 5
+Name_5=Desktop 2
+Number=6
+Rows=6
+
+[Effect-kwin4_effect_geometry_change]
+Duration=400
+
+[Plugins]
+blurEnabled=true
+krohnkiteEnabled=true
+kwin4_effect_geometry_changeEnabled=true
+kwin6_effect_tvEnabled=true
+magiclampEnabled=true
+scaleEnabled=false
+squashEnabled=false
+
+[Script-krohnkite]
+binaryTreeLayoutOrder=1
+noTileBorder=true
+screenGapBetween=10
+screenGapBottom=10
+screenGapLeft=10
+screenGapRight=10
+screenGapTop=10
+
+[Windows]
+DelayFocusInterval=100
+RollOverDesktops=true
+
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae.v2
+theme=__aurorae__svg__Kiro-Sweet

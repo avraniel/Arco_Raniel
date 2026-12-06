@@ -1,0 +1,4 @@
+dripfetch
+nuvio-linux-bin
+quickshell-git
+viber

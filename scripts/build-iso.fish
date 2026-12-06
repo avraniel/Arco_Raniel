@@ -1,0 +1,50 @@
+#!/usr/bin/env fish
+set -l ROOT (realpath (dirname (status filename))/..)
+set -l PROFILE "$ROOT/archiso"
+set -l OUT "$ROOT/out"
+set -l REPO "$ROOT/packages/local-repo/x86_64"
+
+if not command -q mkarchiso
+    echo "Missing mkarchiso. Install it with: sudo pacman -S --needed archiso"
+    exit 1
+end
+if not test -f "$PROFILE/profiledef.sh"
+    echo "Archiso profile is not bootstrapped."
+    exit 1
+end
+if not sudo -v
+    echo "mkarchiso requires working sudo on the Arch build machine." >&2
+    exit 1
+end
+
+fish "$ROOT/scripts/build-local-repo.fish"; or exit 1
+if not test -f "$REPO/arco-raniel.db"
+    echo "Local repository database is missing. Add the required packages to $REPO." >&2
+    exit 1
+end
+fish "$ROOT/scripts/sync-overlay.fish"; or exit 1
+fish "$ROOT/scripts/inject-local-repo.fish"; or exit 1
+fish "$ROOT/scripts/validate.fish"; or exit 1
+
+mkdir -p "$OUT" "$ROOT/work"; or exit 1
+# Failed builds can leave mounts in their work directories. Use a fresh directory.
+set -l WORK (mktemp -d "$ROOT/work/phase2.1.XXXXXXXX"); or exit 1
+set -l BUILD_CONF (mktemp "$ROOT/work/pacman.XXXXXXXX"); or exit 1
+begin
+    printf '%s\n' '[arco-raniel]' 'SigLevel = Optional TrustAll' "Server = file://$REPO" ''
+    cat "$PROFILE/pacman.conf"
+end > "$BUILD_CONF"; or exit 1
+
+echo "Build-time local repository: $REPO"
+echo "Building Arco_Raniel ISO..."
+set -l BUILD_LOG "$WORK.log"
+# Keep chroot mounts from propagating into the host namespace.
+sudo unshare --mount --propagation private -- mkarchiso -v -C "$BUILD_CONF" -w "$WORK" -o "$OUT" "$PROFILE" 2>&1 | tee "$BUILD_LOG"
+set -l results $pipestatus
+rm -f -- "$BUILD_CONF"
+echo "Build log: $BUILD_LOG"
+if test $results[1] -ne 0
+    echo "mkarchiso failed. Work directory: $WORK" >&2
+    exit $results[1]
+end
+exit $results[2]

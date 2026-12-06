@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "Preparing Arco_Raniel installed kernel..."
+
+# Remove ArchISO-only mkinitcpio configuration.
+rm -f /etc/mkinitcpio.conf.d/archiso.conf
+
+# Find the kernel image shipped by the installed linux package.
+kernel="$(find /usr/lib/modules -mindepth 2 -maxdepth 2 -type f -name vmlinuz -print -quit)"
+
+if [[ -z "${kernel}" || ! -r "${kernel}" ]]; then
+    echo "ERROR: installed Linux kernel image was not found." >&2
+    exit 1
+fi
+
+mkdir -p /boot
+cp -f "${kernel}" /boot/vmlinuz-linux
+
+# Replace the ArchISO preset with a normal installed-system preset.
+cat > /etc/mkinitcpio.d/linux.preset <<PRESET
+ALL_config="/etc/mkinitcpio.conf"
+ALL_kver="/boot/vmlinuz-linux"
+
+PRESETS=("default" "fallback")
+
+default_image="/boot/initramfs-linux.img"
+
+fallback_image="/boot/initramfs-linux-fallback.img"
+fallback_options="-S autodetect"
+PRESET
+
+echo "Kernel prepared: ${kernel} -> /boot/vmlinuz-linux"

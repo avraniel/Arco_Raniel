@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Raniel Island
+Comment=Start Raniel Island
+Exec=sh -c "exec quickshell -p ~/.config/quickshell/dynamic-island"
+Terminal=false
+X-KDE-autostart-after=panel
+X-KDE-StartupNotify=false

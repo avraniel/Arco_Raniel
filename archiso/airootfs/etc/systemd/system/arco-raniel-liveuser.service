@@ -1,0 +1,12 @@
+[Unit]
+Description=Create Arco_Raniel live user
+ConditionPathIsMountPoint=/run/archiso/bootmnt
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/arco-raniel-liveuser
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,136 @@
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=
+ColorAmount=
+ColorEffect=
+ContrastAmount=
+ContrastEffect=
+Enable=
+IntensityAmount=
+IntensityEffect=
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=
+Color=
+ColorAmount=
+ColorEffect=
+ContrastAmount=
+ContrastEffect=
+Enable=
+IntensityAmount=
+IntensityEffect=
+
+[Colors:Button]
+BackgroundAlternate=13,20,22
+BackgroundNormal=48,48,48
+DecorationFocus=211,210,213
+DecorationHover=211,210,213
+ForegroundActive=234,234,231
+ForegroundInactive=234,234,231
+ForegroundNegative=155,167,170
+ForegroundNeutral=169,214,217
+ForegroundNormal=234,234,231
+ForegroundPositive=199,189,179
+
+[Colors:Complementary]
+BackgroundAlternate=13,20,22
+BackgroundNormal=48,48,48
+DecorationFocus=211,210,213
+DecorationHover=211,210,213
+ForegroundActive=234,234,231
+ForegroundInactive=234,234,231
+ForegroundLink=211,210,213
+ForegroundNegative=155,167,170
+ForegroundNeutral=169,214,217
+ForegroundNormal=234,234,231
+ForegroundPositive=199,189,179
+ForegroundVisited=234,217,212
+
+[Colors:Header]
+BackgroundAlternate=48,48,48
+BackgroundNormal=13,20,22
+ForegroundInactive=234,234,231
+ForegroundNormal=234,234,231
+
+[Colors:Selection]
+BackgroundAlternate=211,210,213
+BackgroundNormal=211,210,213
+DecorationFocus=211,210,213
+DecorationHover=211,210,213
+ForegroundActive=13,20,22
+ForegroundInactive=13,20,22
+ForegroundNegative=13,20,22
+ForegroundNeutral=13,20,22
+ForegroundNormal=13,20,22
+ForegroundPositive=13,20,22
+
+[Colors:Tooltip]
+BackgroundAlternate=13,20,22
+BackgroundNormal=48,48,48
+ForegroundInactive=234,234,231
+ForegroundNormal=234,234,231
+
+[Colors:View]
+BackgroundAlternate=48,48,48
+BackgroundNormal=13,20,22
+DecorationFocus=211,210,213
+DecorationHover=211,210,213
+ForegroundActive=234,234,231
+ForegroundInactive=234,234,231
+ForegroundLink=211,210,213
+ForegroundNegative=155,167,170
+ForegroundNeutral=169,214,217
+ForegroundNormal=234,234,231
+ForegroundPositive=199,189,179
+ForegroundVisited=234,217,212
+
+[Colors:Window]
+BackgroundAlternate=48,48,48
+BackgroundNormal=13,20,22
+DecorationFocus=211,210,213
+DecorationHover=211,210,213
+ForegroundActive=234,234,231
+ForegroundInactive=234,234,231
+ForegroundLink=211,210,213
+ForegroundNegative=155,167,170
+ForegroundNeutral=169,214,217
+ForegroundNormal=234,234,231
+ForegroundPositive=199,189,179
+ForegroundVisited=234,217,212
+
+[General]
+BrowserApplication=google-chrome.desktop
+ColorSchemeHash=90434fa9c3cb6443107d935c0491aa6fa9c3877c
+
+[Icons]
+Theme=neo-candy-papirus-carmine
+
+[KDE]
+LookAndFeelPackage=Kiro-Sweet
+contrast=7
+frameContrast=0.2
+
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=true
+Decoration position=2
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=true
+Sort by=Name
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=140
+View Style=DetailTree
+
+[WM]
+activeBackground=13,20,22
+activeBlend=13,20,22
+activeForeground=234,234,231
+inactiveBackground=48,48,48
+inactiveBlend=48,48,48
+inactiveForeground=234,234,231

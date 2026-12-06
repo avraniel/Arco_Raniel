@@ -1,0 +1,14 @@
+#!/bin/bash
+set -e
+
+mountpoint -q /run/archiso/bootmnt || {
+    echo "Arco_Raniel live user requires booted ArchISO media." >&2
+    exit 1
+}
+
+if ! id liveuser >/dev/null 2>&1; then
+    useradd -m -G wheel,audio,video,input,storage -s /usr/bin/fish liveuser
+    passwd -d liveuser
+fi
+
+chown -R liveuser:liveuser /home/liveuser

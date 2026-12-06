@@ -1,0 +1,27 @@
+---
+componentName: arco-raniel
+
+strings:
+    productName: "Arco_Raniel"
+    shortProductName: "Arco_Raniel"
+    version: "2026.10"
+    shortVersion: "2026.10"
+    versionedName: "Arco_Raniel 2026.10"
+    shortVersionedName: "Arco_Raniel"
+    bootloaderEntryName: "Arco_Raniel"
+    productUrl: ""
+    supportUrl: ""
+    knownIssuesUrl: ""
+    releaseNotesUrl: ""
+
+images:
+    productLogo: "logo.png"
+    productIcon: "logo.png"
+    productWelcome: "logo.png"
+
+
+style:
+    sidebarBackground: "#101216"
+    sidebarText: "#ffffff"
+    sidebarTextSelect: "#ffffff"
+slideshow: "slideshow.qml"
