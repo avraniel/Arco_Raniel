@@ -72,6 +72,13 @@ fish scripts/build-iso.fish
 
 Output goes to `out/`.
 
+## Bundled Plasma widgets
+
+[Split-Flap Board](https://github.com/avraniel/kdewidget) is available under
+**Add Widgets** in the live session and in new installations. The bundled
+Plasma 6 package is version 1.8 from upstream commit
+`efa3bff7d674e5fcd04934e1f1ce9ad9e71cafcf`.
+
 ## Installation and verification
 
 The live image opens Plasma Wayland as `liveuser` and includes the desktop

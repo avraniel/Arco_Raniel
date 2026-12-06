@@ -47,6 +47,13 @@ for file in .config/kdeglobals .config/kglobalshortcutsrc .config/kwinrc .config
             .config/quickshell/dynamic-island/shell.qml .local/share/kwin/effects/kwin6_effect_tv/metadata.json
     test -s "$skel/$file"; and not test -L "$skel/$file"; or problem "Missing or linked KDE asset $file"
 end
+set -l split_flap ".local/share/plasma/plasmoids/io.github.mcgipro.splitflapboard"
+for member in metadata.json contents/config/config.qml contents/config/main.xml \
+              contents/ui/main.qml contents/ui/Board.qml contents/ui/ConfigAppearance.qml \
+              contents/ui/FlapTile.qml contents/ui/ShapeBackdrop.qml
+    test -s "$skel/$split_flap/$member"; or problem "Missing Split-Flap Board file $member"
+end
+require_line "$skel/$split_flap/metadata.json" '"Id":[[:space:]]*"io\.github\.mcgipro\.splitflapboard"'
 require_line "$skel/.config/autostart/raniel-island.desktop" '^Exec=sh -c "exec quickshell -p ~/\.config/quickshell/dynamic-island"$'
 if grep -Eq '/home/[^/]+/' "$skel/.config/autostart/raniel-island.desktop" "$skel/.config/plasma-org.kde.plasma.desktop-appletsrc"
     problem "User-specific path in the staged desktop configuration"
@@ -198,6 +205,13 @@ function audit_iso --argument-names iso scratch image
                   etc/skel/.config/autostart/raniel-island.desktop usr/local/bin/arco-raniel-clean-installed
         unsquashfs -cat "$payload" "$member" > "$scratch/member"; or return 1
         cmp -s -- "$scratch/member" "$image/$member"; or problem "ISO payload differs from the current source for $member"
+    end
+    for member in metadata.json contents/config/config.qml contents/config/main.xml \
+                  contents/ui/main.qml contents/ui/Board.qml contents/ui/ConfigAppearance.qml \
+                  contents/ui/FlapTile.qml contents/ui/ShapeBackdrop.qml
+        set -l path "etc/skel/.local/share/plasma/plasmoids/io.github.mcgipro.splitflapboard/$member"
+        unsquashfs -cat "$payload" "$path" > "$scratch/member"; or return 1
+        cmp -s -- "$scratch/member" "$image/$path"; or problem "ISO payload differs from the current source for $path"
     end
     xorriso -report_about WARNING -indev "$iso" -report_el_torito plain > "$scratch/boot"; or return 1
     require_line "$scratch/boot" 'El Torito boot img.*BIOS.* y '

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "io.github.mcgipro.splitflapboard",
+        "Name": "Split-Flap Board",
+        "Description": "A weekday heading above animated time and date tiles",
+        "Category": "Date and Time",
+        "Icon": "preferences-system-time",
+        "Version": "1.8"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
+}
