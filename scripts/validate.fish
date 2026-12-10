@@ -107,6 +107,9 @@ awk '
     section && module && id && /^  config: shellprocess@arco-cleanup.conf$/ { registered++ }
     END { exit registered != 1 }
 ' "$installer/settings.conf"; or problem "Calamares cleanup instance is not registered"
+for asset in slideshow.qml mountain-ridge.jpg alpine-lake.jpg
+    test -s "$installer/branding/arco-raniel/$asset"; or problem "Missing Calamares slideshow asset $asset"
+end
 require_line "$installer/settings.conf" '^dont-chroot: false$'
 set -l cleanup "$installer/modules/shellprocess@arco-cleanup.conf"
 require_line "$cleanup" '^dontChroot: true$'
@@ -200,6 +203,8 @@ function audit_iso --argument-names iso scratch image
     end
     # Compare critical files byte-for-byte, which also catches a stale ISO.
     for member in etc/calamares/settings.conf etc/calamares/modules/shellprocess@arco-cleanup.conf \
+                  etc/calamares/branding/arco-raniel/slideshow.qml etc/calamares/branding/arco-raniel/mountain-ridge.jpg \
+                  etc/calamares/branding/arco-raniel/alpine-lake.jpg \
                   etc/calamares/modules/users.conf etc/sddm.conf.d/10-arco-raniel-autologin.conf \
                   etc/skel/.config/kdeglobals etc/skel/.config/fish/conf.d/arco-raniel-abbreviations.fish \
                   etc/skel/.config/autostart/raniel-island.desktop usr/local/bin/arco-raniel-clean-installed
