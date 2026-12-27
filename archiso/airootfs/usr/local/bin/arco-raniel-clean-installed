@@ -157,8 +157,8 @@ if [[ $mode == install ]]; then
     [[ -f /usr/share/wayland-sessions/plasma.desktop ]] || fail 'Plasma Wayland session is missing'
     for desktop_file in .config/kdeglobals .config/kwinrc \
                         .config/plasma-org.kde.plasma.desktop-appletsrc \
-                        .config/autostart/raniel-island.desktop \
-                        .config/quickshell/dynamic-island/shell.qml; do
+                        .config/autostart/raniel-shell.desktop \
+                        .config/quickshell/raniel-shell/shell.qml; do
         path=$home/$desktop_file
         [[ -f $path && ! -L $path &&
            $(stat -c '%u:%g' -- "$path") == "$admin_uid:$admin_gid" &&

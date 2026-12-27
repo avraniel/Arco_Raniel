@@ -1,0 +1,9 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.raniel.lockvideo",
+        "Name": "Raniel Lock Video",
+        "Description": "Silent looping background with a still preview",
+        "Version": "1.0"
+    }
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Raniel Shell
+Comment=Start Raniel Shell
+OnlyShowIn=KDE;
+Exec=sh -c "exec quickshell -n -p ~/.config/quickshell/raniel-shell/shell.qml"
+Terminal=false
+X-KDE-autostart-after=panel
+X-KDE-StartupNotify=false

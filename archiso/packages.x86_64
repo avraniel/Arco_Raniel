@@ -13,8 +13,10 @@ bluedevil
 bluez
 bluez-utils
 bolt
+brightnessctl
 brltty
 btrfs-progs
+cava
 clonezilla
 cloud-init
 cryptsetup
@@ -37,6 +39,7 @@ ethtool
 exfatprogs
 f2fs-tools
 fatresize
+ffmpeg
 ffmpegthumbs
 fish
 foot-terminfo
@@ -64,10 +67,13 @@ kio-extras
 kitty-terminfo
 kmscon-terminfo
 konsole
+kpackage
 ldns
 less
 lftp
 libfido2
+libnotify
+libpulse
 libusb-compat
 linux
 linux-atm
@@ -126,7 +132,14 @@ powerdevil
 ppp
 pptpclient
 pv
+python
+python-gobject
+python-pillow
 qemu-guest-agent
+qt6-declarative
+qt6-multimedia
+qt6-multimedia-ffmpeg
+qt6-tools
 qt6-wayland
 quickshell-git
 refind

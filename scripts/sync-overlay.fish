@@ -22,10 +22,10 @@ for f in kdeglobals plasmashellrc plasmarc
     end
 end
 
-echo "Syncing current Raniel Island only..."
+echo "Syncing Raniel Shell..."
 mkdir -p "$SKEL/.config/quickshell"; or exit 1
-rm -rf "$SKEL/.config/quickshell/dynamic-island"; or exit 1
-cp -a "$ROOT/overlay/raniel-island/dynamic-island" "$SKEL/.config/quickshell/"; or exit 1
+rm -rf "$SKEL/.config/quickshell/dynamic-island" "$SKEL/.config/quickshell/raniel-shell"; or exit 1
+cp -a "$ROOT/overlay/raniel-shell" "$SKEL/.config/quickshell/"; or exit 1
 
 # Keep portable desktop configuration and discard machine-specific state.
 rm -rf \
@@ -37,15 +37,18 @@ rm -rf \
     "$SKEL/.local/share/kwalletd"; or exit 1
 
 mkdir -p "$SKEL/.config/autostart"; or exit 1
+rm -f "$SKEL/.config/autostart/raniel-island.desktop"; or exit 1
 printf '%s\n' \
     '[Desktop Entry]' \
     'Type=Application' \
-    'Name=Raniel Island' \
-    'Comment=Start Raniel Island' \
-    'Exec=sh -c "exec quickshell -p ~/.config/quickshell/dynamic-island"' \
+    'Name=Raniel Shell' \
+    'Comment=Start Raniel Shell' \
+    'OnlyShowIn=KDE;' \
+    'Exec=sh -c "exec quickshell -n -p ~/.config/quickshell/raniel-shell/shell.qml"' \
     'Terminal=false' \
     'X-KDE-autostart-after=panel' \
-    'X-KDE-StartupNotify=false' > "$SKEL/.config/autostart/raniel-island.desktop"; or exit 1
+    'X-KDE-StartupNotify=false' > "$SKEL/.config/autostart/raniel-shell.desktop"; or exit 1
+chmod 644 "$SKEL/.config/autostart/raniel-shell.desktop"; or exit 1
 
 find "$SKEL" -type f -name '*.nmconnection' -delete; or exit 1
 echo "✓ Overlay synchronized."

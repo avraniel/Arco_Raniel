@@ -20,7 +20,8 @@ for file in profiledef.sh packages.x86_64 pacman.conf syslinux/syslinux.cfg efib
     test -s "$profile/$file"; or problem "Missing profile file $file"
 end
 require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase2\.1"$'
-for package in base archlinux-keyring linux linux-firmware plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git
+for package in base archlinux-keyring linux linux-firmware plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
+               qt6-declarative qt6-tools qt6-multimedia qt6-multimedia-ffmpeg python python-pillow python-gobject curl cava libnotify libpulse brightnessctl ffmpeg kpackage
     grep -Fxq -- "$package" "$profile/packages.x86_64"; or problem "Missing required package $package"
 end
 
@@ -43,9 +44,13 @@ for target in default.target:graphical.target display-manager.service:sddm.servi
 end
 
 for file in .config/kdeglobals .config/kglobalshortcutsrc .config/kwinrc .config/plasmashellrc \
-            .config/plasma-org.kde.plasma.desktop-appletsrc .config/autostart/raniel-island.desktop \
-            .config/quickshell/dynamic-island/shell.qml .local/share/kwin/effects/kwin6_effect_tv/metadata.json
+            .config/plasma-org.kde.plasma.desktop-appletsrc .config/autostart/raniel-shell.desktop \
+            .config/quickshell/raniel-shell/shell.qml .config/quickshell/raniel-shell/modules/core/Style.qml \
+            .local/share/kwin/effects/kwin6_effect_tv/metadata.json
     test -s "$skel/$file"; and not test -L "$skel/$file"; or problem "Missing or linked KDE asset $file"
+end
+for removed in .config/autostart/raniel-island.desktop .config/quickshell/dynamic-island
+    test ! -e "$skel/$removed"; and test ! -L "$skel/$removed"; or problem "Deprecated Raniel Island path remains: $removed"
 end
 set -l split_flap ".local/share/plasma/plasmoids/io.github.mcgipro.splitflapboard"
 for member in metadata.json contents/config/config.qml contents/config/main.xml \
@@ -54,8 +59,8 @@ for member in metadata.json contents/config/config.qml contents/config/main.xml 
     test -s "$skel/$split_flap/$member"; or problem "Missing Split-Flap Board file $member"
 end
 require_line "$skel/$split_flap/metadata.json" '"Id":[[:space:]]*"io\.github\.mcgipro\.splitflapboard"'
-require_line "$skel/.config/autostart/raniel-island.desktop" '^Exec=sh -c "exec quickshell -p ~/\.config/quickshell/dynamic-island"$'
-if grep -Eq '/home/[^/]+/' "$skel/.config/autostart/raniel-island.desktop" "$skel/.config/plasma-org.kde.plasma.desktop-appletsrc"
+require_line "$skel/.config/autostart/raniel-shell.desktop" '^Exec=sh -c "exec quickshell -n -p ~/\.config/quickshell/raniel-shell/shell\.qml"$'
+if grep -Eq '/home/[^/]+/' "$skel/.config/autostart/raniel-shell.desktop" "$skel/.config/plasma-org.kde.plasma.desktop-appletsrc"
     problem "User-specific path in the staged desktop configuration"
 end
 for file in "$skel/Desktop/Install-Arco-Raniel.desktop" "$image/usr/share/applications/arco-raniel-install.desktop"
@@ -195,8 +200,11 @@ function audit_iso --argument-names iso scratch image
     for script in arco-raniel-liveuser arco-raniel-prepare-target arco-raniel-clean-installed
         require_line "$scratch/paths" "^-rwxr-xr-x[[:space:]]+0/0 .* squashfs-root/usr/local/bin/$script\$"
     end
-    for member in etc/calamares/settings.conf etc/sddm.conf.d/10-arco-raniel-autologin.conf etc/skel/.config/autostart/raniel-island.desktop usr/share/icons/neo-candy-icons/index.theme usr/share/icons/neo-candy-papirus-carmine/index.theme
+    for member in etc/calamares/settings.conf etc/sddm.conf.d/10-arco-raniel-autologin.conf etc/skel/.config/autostart/raniel-shell.desktop etc/skel/.config/quickshell/raniel-shell/shell.qml usr/share/icons/neo-candy-icons/index.theme usr/share/icons/neo-candy-papirus-carmine/index.theme
         require_line "$scratch/paths" " squashfs-root/$member\$"
+    end
+    if grep -Eq ' squashfs-root/etc/skel/\.config/(autostart/raniel-island\.desktop|quickshell/dynamic-island(/|$))' "$scratch/paths"
+        problem "ISO payload still contains Raniel Island"
     end
     if grep -E ' squashfs-root/(home/|root/|etc/).*(/\.ssh(/|$)|/authorized_keys$|/ssh_host_[^/]+_key$|/private-keys-v1\.d(/|$)|/\.mozilla(/|$)|\.nmconnection$|/Login Data$|/Cookies$|/\.netrc$|/\.aws(/|$))' "$scratch/paths"
         problem "ISO payload contains suspected private files"
@@ -207,7 +215,8 @@ function audit_iso --argument-names iso scratch image
                   etc/calamares/branding/arco-raniel/alpine-lake.jpg \
                   etc/calamares/modules/users.conf etc/sddm.conf.d/10-arco-raniel-autologin.conf \
                   etc/skel/.config/kdeglobals etc/skel/.config/fish/conf.d/arco-raniel-abbreviations.fish \
-                  etc/skel/.config/autostart/raniel-island.desktop usr/local/bin/arco-raniel-clean-installed
+                  etc/skel/.config/autostart/raniel-shell.desktop etc/skel/.config/quickshell/raniel-shell/shell.qml \
+                  usr/local/bin/arco-raniel-clean-installed
         unsquashfs -cat "$payload" "$member" > "$scratch/member"; or return 1
         cmp -s -- "$scratch/member" "$image/$member"; or problem "ISO payload differs from the current source for $member"
     end

@@ -70,7 +70,7 @@ test ! -e /home/liveuser; and echo "Live home absent"
 test ! -e ~/Desktop/Install-Arco-Raniel.desktop; and echo "Live launcher absent"
 systemctl list-unit-files arco-raniel-liveuser.service livecd-talk.service pacman-init.service
 sudo pacman-key --list-keys
-stat -c '%U:%G %a %n' ~/.config/kdeglobals ~/.config/quickshell/dynamic-island/shell.qml
+stat -c '%U:%G %a %n' ~/.config/kdeglobals ~/.config/quickshell/raniel-shell/shell.qml
 sudo -k
 sudo -n true
 sudo whoami

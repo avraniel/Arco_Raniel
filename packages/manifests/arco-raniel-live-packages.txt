@@ -44,5 +44,20 @@ rofi
 jq
 lm_sensors
 
+# Raniel Shell runtime dependencies
+qt6-declarative
+qt6-tools
+qt6-multimedia
+qt6-multimedia-ffmpeg
+python
+python-pillow
+python-gobject
+cava
+libnotify
+libpulse
+brightnessctl
+ffmpeg
+kpackage
+
 neo-candy-icons-git
 neo-candy-papirus-carmine-icons-git

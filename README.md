@@ -10,7 +10,7 @@ boot scaffolding, installer configuration, KDE overlays and local packages.
 - keyboard shortcuts and Plasma layout
 - sanitized KWin configuration
 - Phase 1C KWin effects/scripts and visual assets
-- current Raniel Island only
+- [Raniel Shell](https://github.com/avraniel/Raniel-Shell) (replacing Raniel Island), pinned from `main` commit `eb763fa864febe70b0b5d35692946071a235f57c`
 - theme/color/icon/cursor assets captured from the user account
 - host package manifests for review
 - local pacman repository skeleton for AUR/custom packages

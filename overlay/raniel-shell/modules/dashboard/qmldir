@@ -1,0 +1,9 @@
+singleton Services 1.0 Services.qml
+Dashboard 1.0 Dashboard.qml
+Gauge 1.0 Gauge.qml
+Player 1.0 Player.qml
+Weather 1.0 Weather.qml
+Preferences 1.0 Preferences.qml
+PerfCard 1.0 PerfCard.qml
+DashboardOverview 1.0 DashboardOverview.qml
+WeatherForecast 1.0 WeatherForecast.qml
