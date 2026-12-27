@@ -1,92 +1,128 @@
-# Arco_Raniel — Phase 2
+<div align="center">
 
-Arco_Raniel Phase 2 is an ArchISO-based KDE Plasma live image and Calamares
-installer. The profile is based on ArchISO **releng** and includes the project's
-boot scaffolding, installer configuration, KDE overlays and local packages.
+<img src="branding/arco-raniel-logo.png" alt="Arco Raniel logo" width="144" />
 
-## Included from the captures
+# ARCO RANIEL
 
-- portable KDE/Plasma defaults
-- keyboard shortcuts and Plasma layout
-- sanitized KWin configuration
-- Phase 1C KWin effects/scripts and visual assets
-- [Raniel Shell](https://github.com/avraniel/Raniel-Shell) (replacing Raniel Island), pinned from `main` commit `eb763fa864febe70b0b5d35692946071a235f57c`
-- theme/color/icon/cursor assets captured from the user account
-- host package manifests for review
-- local pacman repository skeleton for AUR/custom packages
+### Arch Linux, shaped for a distinctive Plasma desktop.
 
-## Explicitly excluded
+**ArchISO · KDE Plasma 6 · Wayland · Raniel Shell · Calamares**
 
-- KScreen/monitor topology and output UUIDs
-- `kwinoutputconfig.json`
-- NetworkManager saved connections and Wi-Fi credentials
-- Bluetooth pairings
-- audio device routing
-- KDE Wallet/authentication material
-- browser/session/private key data
+[![Arch Linux](https://img.shields.io/badge/BASE-ARCH%20LINUX-101318?style=for-the-badge&logo=archlinux&logoColor=ef4444)](https://archlinux.org/)
+[![KDE Plasma](https://img.shields.io/badge/DESKTOP-PLASMA%206-101318?style=for-the-badge&logo=kde&logoColor=ef4444)](https://kde.org/plasma-desktop/)
+[![Project](https://img.shields.io/badge/STATUS-PHASE%202.1-9f1724?style=for-the-badge)](docs/PHASE2.1-TESTING.md)
+[![License](https://img.shields.io/badge/LICENSE-SEE%20COMPONENTS-101318?style=for-the-badge)](#project-notes)
 
-Wi-Fi and Bluetooth *support* remains in the package manifest; only
-machine-specific credentials/pairings are excluded.
+*A personal, reproducible Arch-based desktop image with curated KDE defaults, custom visuals, and a graphical installation path.*
 
-## Build the Phase 2.1 profile
+[Explore Features](#experience) · [Build an ISO](#build-your-own-iso) · [Testing Guide](docs/PHASE2.1-TESTING.md) · [Raniel Shell](https://github.com/avraniel/Raniel-Shell)
 
-On the Arch build machine, open the project directory containing this README.
-The supplied profile already includes the project-specific Calamares and boot
-configuration.
+</div>
 
-```fish
-cd ~/Projects/Arco_Raniel-Phase2/Arco_Raniel-Phase2
+---
+
+## The vision
+
+**Arco Raniel** turns a carefully crafted Arch Linux + KDE Plasma setup into a portable live image and installable desktop. Rather than copying a machine wholesale, it captures reusable visual and workflow choices while excluding personal accounts, credentials, and hardware-specific state.
+
+> **Project stage:** Phase 2.1 source and testing workflow. This repository does **not** claim a published, production-ready ISO release. Build, boot, installation, and hardware compatibility should be independently verified before daily use.
+
+## Experience
+
+| Desktop foundation | Visual identity | Built-in workflow |
+| :--- | :--- | :--- |
+| **Arch Linux / ArchISO releng** — reproducible live-image profile | **KDE Plasma 6 on Wayland** — curated panels, shortcuts, KWin settings, and effects | **Calamares** — graphical installer accessible from the live desktop |
+| **[Raniel Shell](https://github.com/avraniel/Raniel-Shell)** — custom Quickshell desktop layer | **Color, icon and cursor assets** — captured and normalized for reuse | **[Split-Flap Board](https://github.com/avraniel/kdewidget)** — bundled Plasma widget |
+| **Fish shell tooling** — repeatable build and validation scripts | **Phase 1C visuals** — layered over portable KDE defaults | **Local package repository** — custom / AUR build artifacts for the image |
+
+### Screenshots
+
+**Actual screenshots are not included yet.** Once a Phase 2.1 live session and installed desktop are verified, add real captures here: desktop overview, Raniel Shell controls, and the Calamares installer. Avoid substituting mockups for actual screenshots without labeling them.
+
+## Build your own ISO
+
+**Target environment:** an Arch Linux build machine with working `sudo`, `fish`, `archiso`, `rsync`, and the repository's required local package artifacts. See the [complete testing guide](docs/PHASE2.1-TESTING.md) before building.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/avraniel/Arco_Raniel.git
+cd Arco_Raniel
+```
+
+Install the main build tools on Arch Linux:
+
+```bash
+sudo pacman -S --needed archiso fish rsync
+```
+
+Review and prepare custom/AUR packages from [the foreign package manifest](packages/manifests/aur-foreign-explicit.txt). Build packages only after reviewing their PKGBUILDs, licensing, and trusted sources, then place the required `*.pkg.tar.zst` archives in `packages/local-repo/x86_64/`. The project validation checks for required theme packages; a fresh checkout may not contain the necessary built archives.
+
+From the repository root:
+
+```bash
+fish scripts/build-local-repo.fish
 fish scripts/sync-overlay.fish
 fish scripts/validate.fish
 fish scripts/show-plan.fish
-```
-
-Confirm the local package repository is ready before building. Use
-`bootstrap-archiso.fish` only when intentionally refreshing the releng scaffolding
-and reapplying the project-specific profile changes.
-
-## Local repository
-
-Current foreign/AUR candidates are listed in:
-
-`packages/manifests/aur-foreign-explicit.txt`
-
-Build those packages in a clean Arch build environment, review PKGBUILDs and
-licenses, then put the resulting `*.pkg.tar.zst` files in:
-
-`packages/local-repo/x86_64/`
-
-Run:
-
-```fish
-fish scripts/build-local-repo.fish
-```
-
-## ISO build
-
-After validation:
-
-```fish
 fish scripts/build-iso.fish
 ```
 
-Output goes to `out/`.
+The build script handles its own repository injection, synchronization, and validation; the individual steps above make inspection easier. Successful images are written under `out/` with the Phase 2.1 ISO name. **Do not run `scripts/bootstrap-archiso.fish` casually:** it refreshes releng scaffolding and can overwrite project-specific files.
 
-## Bundled Plasma widgets
+### Test before installation
 
-[Split-Flap Board](https://github.com/avraniel/kdewidget) is available under
-**Add Widgets** in the live session and in new installations. The bundled
-Plasma 6 package is version 1.8 from upstream commit
-`efa3bff7d674e5fcd04934e1f1ce9ad9e71cafcf`.
+The [Phase 2.1 guide](docs/PHASE2.1-TESTING.md) includes:
 
-## Installation and verification
+- Source validation and optional ISO artifact auditing
+- Fresh QEMU/KVM live boot and installation tests
+- SDDM login, administrator account, and live-user cleanup checks
+- Installed KDE, Wayland, Raniel Shell, icons, and widget verification
+- Guidance for recovering an earlier test VM
 
-The live image opens Plasma Wayland as `liveuser` and includes the desktop
-installer launcher. Calamares defaults to a password-protected installed
-account and offers automatic login as an explicit selection. Its final job
-checks installed login policy and removes live-only configuration.
+Treat all steps as validation instructions, **not** a blanket guarantee of tested hardware or a successful release.
 
-See [Phase 2.1 testing and QEMU recovery](docs/PHASE2.1-TESTING.md) for the
-build, artifact audit, installation regression and existing guest recovery.
-See [Phase 3 Kiro recommendations](docs/PHASE3-KIRO-RECOMMENDATIONS.md) for
-future build tooling.
+## What stays portable
+
+**Included:** reusable Plasma layout and shortcuts, sanitized KWin preferences, visual assets, shell configuration, package manifests, installer integration, and the local package repository structure.
+
+**Intentionally excluded:** saved Wi-Fi networks and passwords, Bluetooth pairing data, KScreen monitor identities and output UUIDs, audio-device routing, KDE Wallet/authentication material, browser sessions, and private keys.
+
+This distinction keeps the image personalized **without embedding a specific computer's secrets and device topology**.
+
+## Project map
+
+```text
+Arco_Raniel/
+├── archiso/       # Live image and installer profile
+├── overlay/       # KDE defaults, visuals, Raniel Shell
+├── packages/      # Package manifests and local repository
+├── scripts/       # Fish build, sync, validation, cleanup tools
+├── branding/      # Existing project logo
+└── docs/          # Phase notes, testing, future recommendations
+```
+
+### Documentation
+
+| Resource | Purpose |
+| :--- | :--- |
+| [Phase 2 integration notes](docs/PHASE2-NOTES.md) | Capture scope, layering, package and signing caveats |
+| [Phase 2.1 testing / recovery](docs/PHASE2.1-TESTING.md) | ISO audits, VM installation checks, login regression |
+| [Phase 3 recommendations](docs/PHASE3-KIRO-RECOMMENDATIONS.md) | Proposed future build improvements |
+
+## Project notes
+
+- **Development-stage signing:** the local package repository uses `SigLevel = Optional TrustAll` in the development build path. Configure appropriate signing and trust for a public release.
+- **No universal installer guarantee:** test boot media and backups on disposable or virtual disks before attempting installation on a real machine.
+- **Component licensing:** this repository contains configurations, third-party packages, and visual assets with potentially different licenses. Review each component's upstream license before redistribution; do not assume one repo-wide license.
+- **Upstream credit:** built on [Arch Linux](https://archlinux.org/), [ArchISO](https://gitlab.archlinux.org/archlinux/archiso), [KDE Plasma](https://kde.org/plasma-desktop/), [Quickshell](https://quickshell.org/), and [Calamares](https://calamares.io/).
+
+---
+
+<div align="center">
+
+**Made with care for a fast, personal KDE desktop.**
+
+[Source Code](https://github.com/avraniel/Arco_Raniel) · [Report an Issue](https://github.com/avraniel/Arco_Raniel/issues) · [Raniel Shell](https://github.com/avraniel/Raniel-Shell)
+
+</div>
