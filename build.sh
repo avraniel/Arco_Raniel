@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arco Raniel Phase 3 – guarded single-entry ISO builder.
+# Arco Raniel Phase 3.1 – guarded single-entry ISO builder.
 set -Eeuo pipefail
 shopt -s nullglob
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -47,7 +47,7 @@ fi
 # shellcheck disable=SC1091
 . /etc/os-release
 [[ ${ID:-} == arch && $(uname -m) == x86_64 ]] || fail 'an x86_64 Arch Linux build host is required'
-[[ -f $ROOT/archiso/profiledef.sh && -s $REQUIRED ]] || fail 'incomplete Phase 3 checkout'
+[[ -f $ROOT/archiso/profiledef.sh && -s $REQUIRED ]] || fail 'incomplete Phase 3.1 checkout'
 if $install_deps; then
     command -v sudo >/dev/null || fail 'sudo is required'
     say 'Updating Arch and installing build tools (pacman will ask for approval)'
@@ -174,4 +174,4 @@ say 'Auditing the generated ISO'
 fish "$ROOT/scripts/validate.fish" --iso "$iso" 2>&1 | tee "$run_dir/audit.log"
 printf '\nISO build and artifact audit passed: %s\n' "$iso"
 printf 'Checksum: %s/SHA256SUMS\nManifest: %s/pkglist.x86_64.txt\nLogs: %s/{build,audit}.log\n' "$run_dir" "$run_dir" "$run_dir"
-printf 'Next: boot and install in fresh BIOS and UEFI test VMs, then boot both installed kernels.\n'
+printf 'Next: boot and install in fresh BIOS and UEFI test VMs, then verify the installed Zen kernel.\n'

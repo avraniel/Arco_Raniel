@@ -15,12 +15,12 @@ function require_line
     grep -Eq -- "$argv[2]" "$argv[1]"; or problem "Expected $argv[2] in $argv[1]"
 end
 
-echo "Phase 3 static source validation"
+echo "Phase 3.1 static source validation"
 for file in profiledef.sh packages.x86_64 pacman.conf syslinux/syslinux.cfg efiboot/loader/loader.conf
     test -s "$profile/$file"; or problem "Missing profile file $file"
 end
-require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase3"$'
-for package in base archlinux-keyring linux linux-zen linux-firmware firefox mpv flatpak vlc obs-studio gparted timeshift google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio fastfetch btop kdenlive gimp libreoffice-fresh plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
+require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase3\.1"$'
+for package in base archlinux-keyring linux-zen linux-firmware firefox mpv flatpak vlc obs-studio gparted timeshift google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio fastfetch btop kdenlive gimp libreoffice-fresh plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
                qt6-declarative qt6-tools qt6-multimedia qt6-multimedia-ffmpeg python python-pillow python-gobject curl cava libnotify libpulse brightnessctl ffmpeg kpackage
     grep -Fxq -- "$package" "$profile/packages.x86_64"; or problem "Missing required package $package"
 end
@@ -119,8 +119,20 @@ for asset in slideshow.qml mountain-ridge.jpg alpine-lake.jpg
 end
 require_line "$installer/settings.conf" '^dont-chroot: false$'
 set -l kernels "$installer/modules/shellprocess@arco-kernels.conf"
-require_line "$kernels" 'mkinitcpio -p linux"'
 require_line "$kernels" 'mkinitcpio -p linux-zen"'
+if grep -Fxq linux "$profile/packages.x86_64"
+    problem "Unexpected standard kernel in Phase 3.1 manifest"
+end
+test ! -e "$image/etc/mkinitcpio.d/linux.preset"; or problem "Stale standard kernel preset"
+require_line "$image/etc/mkinitcpio.d/linux-zen.preset" 'vmlinuz-linux-zen'
+require_line "$image/etc/mkinitcpio.d/linux-zen.preset" 'initramfs-linux-zen\.img'
+for bootcfg in syslinux/archiso_sys-linux.cfg syslinux/archiso_pxe-linux.cfg efiboot/loader/entries/01-archiso-linux.conf efiboot/loader/entries/02-archiso-speech-linux.conf grub/grub.cfg grub/loopback.cfg
+    require_line "$profile/$bootcfg" 'vmlinuz-linux-zen'
+    require_line "$profile/$bootcfg" 'initramfs-linux-zen\.img'
+    if grep -Eq 'vmlinuz-linux([[:space:]]|$)|initramfs-linux\.img' "$profile/$bootcfg"
+        problem "Stale standard kernel reference in $bootcfg"
+    end
+end
 require_line "$installer/settings.conf" '^  config: shellprocess@arco-kernels\.conf$'
 set -l cleanup "$installer/modules/shellprocess@arco-cleanup.conf"
 require_line "$cleanup" '^dontChroot: true$'
@@ -222,7 +234,7 @@ function audit_iso --argument-names iso scratch image
                   etc/calamares/modules/users.conf etc/sddm.conf.d/10-arco-raniel-autologin.conf \
                   etc/skel/.config/kdeglobals etc/skel/.config/fish/conf.d/arco-raniel-abbreviations.fish \
                   etc/skel/.config/autostart/raniel-shell.desktop etc/skel/.config/quickshell/raniel-shell/shell.qml \
-                  usr/local/bin/arco-raniel-clean-installed
+                  usr/local/bin/arco-raniel-clean-installed usr/local/bin/arco-raniel-prepare-target
         unsquashfs -cat "$payload" "$member" > "$scratch/member"; or return 1
         cmp -s -- "$scratch/member" "$image/$member"; or problem "ISO payload differs from the current source for $member"
     end
@@ -232,6 +244,16 @@ function audit_iso --argument-names iso scratch image
         set -l path "etc/skel/.local/share/plasma/plasmoids/io.github.mcgipro.splitflapboard/$member"
         unsquashfs -cat "$payload" "$path" > "$scratch/member"; or return 1
         cmp -s -- "$scratch/member" "$image/$path"; or problem "ISO payload differs from the current source for $path"
+    end
+    # Inspect the actual boot files and package inventory, not just boot catalog.
+    for bootfile in vmlinuz-linux-zen initramfs-linux-zen.img
+        xorriso -report_about WARNING -osirrox on -indev "$iso" -extract "/arch/boot/x86_64/$bootfile" "$scratch/$bootfile"; or return 1
+        test -s "$scratch/$bootfile"; or problem "Empty Zen boot artifact $bootfile"
+    end
+    xorriso -report_about WARNING -osirrox on -indev "$iso" -extract /arch/pkglist.x86_64.txt "$scratch/pkglist"; or return 1
+    require_line "$scratch/pkglist" '^linux-zen[[:space:]]'
+    if grep -Eq '^linux[[:space:]]' "$scratch/pkglist"
+        problem "Unexpected standard Linux in ISO package inventory"
     end
     xorriso -report_about WARNING -indev "$iso" -report_el_torito plain > "$scratch/boot"; or return 1
     require_line "$scratch/boot" 'El Torito boot img.*BIOS.* y '

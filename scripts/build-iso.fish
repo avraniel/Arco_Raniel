@@ -54,7 +54,7 @@ fish "$ROOT/scripts/validate.fish"; or exit 1
 
 mkdir -p "$OUT" "$ROOT/work"; or exit 1
 # Failed builds can leave mounts in their work directories. Use a fresh directory.
-set -l WORK (mktemp -d "$ROOT/work/phase3.XXXXXXXX"); or exit 1
+set -l WORK (mktemp -d "$ROOT/work/phase3.1.XXXXXXXX"); or exit 1
 set -l BUILD_CONF (mktemp "$ROOT/work/pacman.XXXXXXXX"); or exit 1
 begin
     printf '%s\n' '[arco-raniel]' 'SigLevel = Optional TrustAll' "Server = file://$REPO" ''

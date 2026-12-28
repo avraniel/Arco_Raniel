@@ -75,7 +75,6 @@ libfido2
 libnotify
 libpulse
 libusb-compat
-linux
 linux-atm
 linux-firmware
 linux-firmware-marvell
@@ -192,7 +191,7 @@ zip
 zsh
 calamares
 
-# Phase 3 fixed application suite and second installed kernel
+# Phase 3.1 fixed application suite and single Zen kernel
 linux-zen
 firefox
 mpv

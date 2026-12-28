@@ -5,33 +5,30 @@ fail() { echo "Arco_Raniel kernel setup: $*" >&2; exit 1; }
 [[ $EUID == 0 ]] && systemd-detect-virt --chroot || fail 'expected the Calamares target chroot'
 ! mountpoint -q /run/archiso/bootmnt || fail 'live media is mounted in target'
 
-# Resolve each kernel from its own installed package, never by directory order.
-declare -A images
-for pkg in linux linux-zen; do
-    pacman -Q "$pkg" >/dev/null || fail "missing kernel package $pkg"
-    files="$(pacman -Qlq "$pkg")" || fail "could not query $pkg"
-    mapfile -t kernels < <(printf '%s\n' "$files" | grep -E '^/usr/lib/modules/[^/]+/vmlinuz$')
-    [[ ${#kernels[@]} == 1 && -r ${kernels[0]} && -s ${kernels[0]} ]] ||
-        fail "expected exactly one kernel image for $pkg"
-    dir="${kernels[0]%/vmlinuz}"
-    [[ -f "$dir/pkgbase" && $(<"$dir/pkgbase") == "$pkg" ]] ||
-        fail "package base does not match $pkg"
-    images["$pkg"]="${kernels[0]}"
-done
-[[ ${images[linux]} != "${images[linux-zen]}" ]] || fail 'kernel paths are identical'
+# Resolve Zen from its own package, never by directory order.
+pkg=linux-zen
+pacman -Q "$pkg" >/dev/null || fail "missing kernel package $pkg"
+files="$(pacman -Qlq "$pkg")" || fail "could not query $pkg"
+mapfile -t kernels < <(printf '%s\n' "$files" | grep -E '^/usr/lib/modules/[^/]+/vmlinuz$')
+[[ ${#kernels[@]} == 1 && -r ${kernels[0]} && -s ${kernels[0]} ]] ||
+    fail "expected exactly one kernel image for $pkg"
+dir="${kernels[0]%/vmlinuz}"
+[[ -f "$dir/pkgbase" && $(<"$dir/pkgbase") == "$pkg" ]] ||
+    fail "package base does not match $pkg"
+if pacman -Q linux >/dev/null 2>&1; then
+    fail 'unexpected standard Linux package in the single-Zen target'
+fi
 
-# Replace the live preset and make separate installed presets for both kernels.
+# Replace the ArchISO-specific Zen preset with an installed-system preset.
 rm -f /etc/mkinitcpio.conf.d/archiso.conf
 mkdir -p /boot /etc/mkinitcpio.d
-for pkg in linux linux-zen; do
-    install -m 0644 "${images[$pkg]}" "/boot/vmlinuz-$pkg"
-    cat > "/etc/mkinitcpio.d/$pkg.preset" <<PRESET
+install -m 0644 "${kernels[0]}" /boot/vmlinuz-linux-zen
+cat > /etc/mkinitcpio.d/linux-zen.preset <<'PRESET'
 ALL_config="/etc/mkinitcpio.conf"
-ALL_kver="/boot/vmlinuz-$pkg"
+ALL_kver="/boot/vmlinuz-linux-zen"
 PRESETS=("default" "fallback")
-default_image="/boot/initramfs-$pkg.img"
-fallback_image="/boot/initramfs-$pkg-fallback.img"
+default_image="/boot/initramfs-linux-zen.img"
+fallback_image="/boot/initramfs-linux-zen-fallback.img"
 fallback_options="-S autodetect"
 PRESET
-    echo "Kernel prepared: ${images[$pkg]} -> /boot/vmlinuz-$pkg"
-done
+echo "Kernel prepared: ${kernels[0]} -> /boot/vmlinuz-linux-zen"

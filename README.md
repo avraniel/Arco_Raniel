@@ -10,7 +10,7 @@
 
 [![Arch Linux](https://img.shields.io/badge/BASE-ARCH%20LINUX-101318?style=for-the-badge&logo=archlinux&logoColor=ef4444)](https://archlinux.org/)
 [![KDE Plasma](https://img.shields.io/badge/DESKTOP-PLASMA%206-101318?style=for-the-badge&logo=kde&logoColor=ef4444)](https://kde.org/plasma-desktop/)
-[![Project](https://img.shields.io/badge/STATUS-PHASE%203%20DEV-9f1724?style=for-the-badge)](docs/PHASE3-FIXED-APPS.md)
+[![Project](https://img.shields.io/badge/STATUS-PHASE%203.1%20DEV-9f1724?style=for-the-badge)](docs/PHASE3-FIXED-APPS.md)
 [![License](https://img.shields.io/badge/LICENSE-SEE%20COMPONENTS-101318?style=for-the-badge)](#project-notes)
 
 *A personal, reproducible Arch-based desktop image with curated KDE defaults, custom visuals, and a graphical installation path.*
@@ -25,7 +25,7 @@
 
 **Arco Raniel** turns a carefully crafted Arch Linux + KDE Plasma setup into a portable live image and installable desktop. Rather than copying a machine wholesale, it captures reusable visual and workflow choices while excluding personal accounts, credentials, and hardware-specific state.
 
-> **Project stage:** Phase 3 development branch — fixed application suite and two installed kernels. This repository does **not** claim a published, production-ready ISO release. Build, boot, installation, and hardware compatibility should be independently verified before daily use.
+> **Project stage:** Phase 3.1 development branch — fixed application suite and a single Linux Zen kernel. This repository does **not** claim a published, production-ready ISO release. Build, boot, installation, and hardware compatibility should be independently verified before daily use.
 
 ## Experience
 
@@ -37,19 +37,21 @@
 
 ### Screenshots
 
-**Actual screenshots are not included yet.** Once a Phase 3 live session and installed desktop are verified, add real captures here: desktop overview, Raniel Shell controls, and the Calamares installer. Avoid substituting mockups for actual screenshots without labeling them.
+**Actual screenshots are not included yet.** Once a Phase 3.1 live session and installed desktop are verified, add real captures here: desktop overview, Raniel Shell controls, and the Calamares installer. Avoid substituting mockups for actual screenshots without labeling them.
 
 ## Build your own ISO
 
 **Target:** x86_64 Arch Linux, a normal user with sudo, internet for package acquisition, and adequate disk space (50 GiB free recommended). This is a development/personal-use build, not a released ISO.
 
-### Quick build (Phase 3)
+### Quick build (Phase 3.1)
 
 ```bash
-git clone --branch feature/phase3-fixed-apps-dual-kernel https://github.com/avraniel/Arco_Raniel.git
+git clone --branch feature/phase3.1-single-zen https://github.com/avraniel/Arco_Raniel.git
 cd Arco_Raniel
 bash build.sh
 ```
+
+The single Zen profile keeps the previous application suite. After a successful installed-system boot, Fish's `install-linux` shortcut optionally adds standard Linux and regenerates GRUB. The previous dual-kernel branch and ISO remain available. The installation failure on Phase 3 has not yet been diagnosed; this is a simplification, not a proven fix.
 
 The [build script](build.sh) runs preflight, builds the local repository, syncs the desktop overlay, validates the configuration, runs ArchISO, writes a SHA-256 checksum, and audits the output. Each run gets a unique directory under `out/build.XXXXXXXX/`.
 

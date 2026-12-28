@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
 
-iso_name="arco_raniel-phase3"
+iso_name="arco_raniel-phase3.1"
 iso_label="ARCO_RANIEL_1_0"
 iso_publisher="Arco_Raniel"
-iso_application="Arco_Raniel Phase 3 KDE Live ISO"
+iso_application="Arco_Raniel Phase 3.1 KDE (Linux Zen) Live ISO"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="arch"
 buildmodes=('iso')
