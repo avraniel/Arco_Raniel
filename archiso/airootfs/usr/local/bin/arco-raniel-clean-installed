@@ -154,6 +154,14 @@ if [[ $sudo_policy == *NOPASSWD:* || $sudo_policy == *'!authenticate'* ]]; then
 fi
 sudo -l -U "$admin" -- /usr/bin/whoami >/dev/null
 if [[ $mode == install ]]; then
+    for pkg in linux linux-zen; do
+        pacman -Q "$pkg" >/dev/null || fail "missing installed kernel $pkg"
+        for file in "/boot/vmlinuz-$pkg" "/boot/initramfs-$pkg.img" "/boot/initramfs-$pkg-fallback.img"; do
+            [[ -s $file ]] || fail "missing kernel boot artifact $file"
+        done
+        grep -Eq "/vmlinuz-$pkg([[:space:]]|$)" /boot/grub/grub.cfg ||
+            fail "GRUB entry missing for $pkg"
+    done
     [[ -f /usr/share/wayland-sessions/plasma.desktop ]] || fail 'Plasma Wayland session is missing'
     for desktop_file in .config/kdeglobals .config/kwinrc \
                         .config/plasma-org.kde.plasma.desktop-appletsrc \
