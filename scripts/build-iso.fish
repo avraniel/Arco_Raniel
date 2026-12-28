@@ -12,6 +12,22 @@ if not test -f "$PROFILE/profiledef.sh"
     echo "Archiso profile is not bootstrapped."
     exit 1
 end
+# Required personal-build packages must be reviewed and staged first.
+# Do not silently drop requested applications or download unreviewed binaries.
+for pkg in google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio
+    set -l archives "$REPO/$pkg-"*.pkg.tar.zst
+    set -l matches 0
+    for archive in $archives
+        set -l info (pacman -Qp "$archive" 2>/dev/null | string split ' ')
+        if test (count $info) -ge 2; and test "$info[1]" = "$pkg"
+            set matches (math $matches + 1)
+        end
+    end
+    if test $matches -ne 1
+        echo "Expected exactly one reviewed local package for $pkg in $REPO. See docs/PHASE3-FIXED-APPS.md." >&2
+        exit 1
+    end
+end
 if not sudo -v
     echo "mkarchiso requires working sudo on the Arch build machine." >&2
     exit 1
@@ -28,7 +44,7 @@ fish "$ROOT/scripts/validate.fish"; or exit 1
 
 mkdir -p "$OUT" "$ROOT/work"; or exit 1
 # Failed builds can leave mounts in their work directories. Use a fresh directory.
-set -l WORK (mktemp -d "$ROOT/work/phase2.1.XXXXXXXX"); or exit 1
+set -l WORK (mktemp -d "$ROOT/work/phase3.XXXXXXXX"); or exit 1
 set -l BUILD_CONF (mktemp "$ROOT/work/pacman.XXXXXXXX"); or exit 1
 begin
     printf '%s\n' '[arco-raniel]' 'SigLevel = Optional TrustAll' "Server = file://$REPO" ''
