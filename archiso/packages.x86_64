@@ -191,3 +191,18 @@ xorg-xwayland
 zip
 zsh
 calamares
+
+# Phase 3 fixed application suite and second installed kernel
+linux-zen
+firefox
+mpv
+flatpak
+vlc
+obs-studio
+gparted
+timeshift
+google-chrome
+visual-studio-code-bin
+wallpaper-cache
+audio-converter-pro
+proconvert-studio
