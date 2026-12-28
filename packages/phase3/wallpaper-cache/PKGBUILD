@@ -1,0 +1,34 @@
+# Arco Raniel local build, from the pinned upstream repository.
+pkgname=wallpaper-cache
+pkgver=9.0.0
+pkgrel=1
+pkgdesc='Wayland-native wallpaper gallery and download manager'
+arch=('any')
+url='https://github.com/avraniel/wallpaper-cache'
+license=('MIT')
+depends=('python' 'pyside6' 'python-requests' 'python-beautifulsoup4' 'python-cryptography' 'python-pillow' 'libnotify')
+makedepends=('git' 'python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+_commit=f8d919544a7c13cb9c8c5d354ede52fe6bee0658
+source=("git+${url}.git#commit=${_commit}")
+sha256sums=('SKIP') # immutable commit pin; review upstream before packaging
+build() {
+    cd "$srcdir/wallpaper-cache"
+    python -m build --wheel --no-isolation
+}
+package() {
+    cd "$srcdir/wallpaper-cache"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -d "$pkgdir/usr/share/applications"
+    cat > "$pkgdir/usr/share/applications/wallpaper-cache.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Wallpaper Cache
+Comment=Browse, download and manage wallpapers
+Exec=wallpaper-cache
+Icon=preferences-desktop-wallpaper
+Terminal=false
+Categories=Graphics;Utility;
+StartupNotify=true
+DESKTOP
+}
