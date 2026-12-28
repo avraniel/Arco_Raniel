@@ -11,3 +11,5 @@ visual-studio-code-bin
 wallpaper-cache
 audio-converter-pro
 proconvert-studio
+# Required transitive dependency for both Tk applications
+python-customtkinter
