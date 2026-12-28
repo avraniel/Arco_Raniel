@@ -20,7 +20,7 @@ for file in profiledef.sh packages.x86_64 pacman.conf syslinux/syslinux.cfg efib
     test -s "$profile/$file"; or problem "Missing profile file $file"
 end
 require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase3"$'
-for package in base archlinux-keyring linux linux-zen linux-firmware firefox mpv flatpak vlc obs-studio gparted timeshift google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
+for package in base archlinux-keyring linux linux-zen linux-firmware firefox mpv flatpak vlc obs-studio gparted timeshift google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio fastfetch btop kdenlive gimp libreoffice-fresh plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
                qt6-declarative qt6-tools qt6-multimedia qt6-multimedia-ffmpeg python python-pillow python-gobject curl cava libnotify libpulse brightnessctl ffmpeg kpackage
     grep -Fxq -- "$package" "$profile/packages.x86_64"; or problem "Missing required package $package"
 end
