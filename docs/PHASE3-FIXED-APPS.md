@@ -4,6 +4,7 @@ Raniel approved a fixed package set, without adding a Calamares application or k
 
 ## Fixed additions
 - Linux Zen (alongside existing Linux), Firefox, MPV, Flatpak, VLC, OBS Studio, GParted and Timeshift. Git and Python are already included.
+- Additional approved applications: Fastfetch (`fastfetch`), btop (`btop`), Kdenlive (`kdenlive`), GIMP (`gimp`), and LibreOffice Fresh (`libreoffice-fresh`). Install all five by default from Arch Extra; test their functionality in the installed desktop.
 - Google Chrome and proprietary Visual Studio Code: reviewed local packages `google-chrome` and `visual-studio-code-bin`, built/downloaded from authorized sources for personal use only. Check redistribution rights before any public ISO. Do not silently replace them with Chromium or Code OSS.
 - Raniel Shell and Split-Flap Board: retain existing overlay. Compare with upstream and update only after a KDE Wayland regression test.
 - Wallpaper Cache, Audio Converter Pro, ProConvert Studio: pinned source PKGBUILD drafts in `packages/phase3/`. Do not run upstream installers as root or fetch dependencies at application launch. Audio Converter's startup pip call is removed for managed packaging; ProConvert stores its config in the user's XDG configuration directory. Optional ProConvert conversion/OCR dependencies must be reviewed and made available for full features.
