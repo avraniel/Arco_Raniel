@@ -73,4 +73,27 @@ if test $results[1] -ne 0
     echo "mkarchiso failed. Work directory: $WORK" >&2
     exit $results[1]
 end
-exit $results[2]
+if test $results[2] -ne 0
+    exit $results[2]
+end
+
+# Verify the installer against the actual ArchISO rootfs, not the build host.
+# A cached AUR binary may still reference an obsolete KDE library SONAME.
+set -l built_root "$WORK/x86_64/airootfs"
+if not test -f "$built_root/usr/bin/calamares"
+    echo "Cannot audit Calamares: built rootfs or installer is missing: $built_root" >&2
+    exit 1
+end
+set -l link_log "$WORK.calamares-ldd.log"
+echo "Checking Calamares shared libraries in the built rootfs..."
+sudo chroot --userspec=65534:65534 "$built_root" /usr/bin/ldd /usr/bin/calamares 2>&1 | tee "$link_log"
+set -l link_results $pipestatus
+if test $link_results[1] -ne 0; or test $link_results[2] -ne 0; or not test -s "$link_log"
+    echo "Calamares linkage audit could not complete: $link_log" >&2
+    exit 1
+end
+if grep -Fq 'not found' "$link_log"
+    echo "Calamares has missing shared libraries. Rebuild the reviewed Calamares package against the ISO's current libraries. Do not symlink incompatible SONAMEs." >&2
+    exit 1
+end
+echo "Calamares executable linkage passed (GUI launch and installation still require testing)."
