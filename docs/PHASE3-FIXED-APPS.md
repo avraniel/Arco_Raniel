@@ -11,6 +11,8 @@ Raniel approved a fixed package set, without adding a Calamares application or k
 - Raniel Karaoke is pending access to its Arch/Linux source. ArchLinux Tweak Tool is pending a review of its privileged changes and repository signature policy. Do not bundle Windows-only, Niri-specific or private projects without authorization and compatibility checks.
 
 ## Build on the Arch machine
+
+The root `build.sh` is the recommended single entrypoint. See README for fresh-clone commands and flags. Import a curated directory of reviewed archives with `--packages-from`; `--build-custom` can build missing pinned Raniel app recipes. `--check` only checks host tools and local package inventory. Third-party AUR packages and dependencies still need preparation; no blind download or execution is performed. Output and logs are isolated in `out/build.XXXXXXXX/`.
 1. Keep the existing Phase 2.1 checkout and ISO as recovery. Use this branch in a separate clean checkout.
 2. Review exact pinned sources, dependency package names/availability, licenses and PKGBUILDs. Build the three recipes as a normal user in clean Arch build environments. Resolve AUR dependencies as reviewed local packages; do not disable official signature verification. Run upstream tests and launch each package on Plasma before staging it.
 3. Stage exactly one version of each required local package (including Chrome, VS Code, Quickshell, Calamares and existing theme packages as applicable) under `packages/local-repo/x86_64/`. No credentials or binary artifacts should be committed to Git. The existing development local repository signature policy remains a release blocker; use signed packages before public distribution.
