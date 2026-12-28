@@ -1,0 +1,13 @@
+# Reviewed local archives required by the Phase 3 profile.
+calamares
+dripfetch
+neo-candy-icons-git
+neo-candy-papirus-carmine-icons-git
+nuvio-linux-bin
+quickshell-git
+viber
+google-chrome
+visual-studio-code-bin
+wallpaper-cache
+audio-converter-pro
+proconvert-studio
