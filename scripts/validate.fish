@@ -15,12 +15,12 @@ function require_line
     grep -Eq -- "$argv[2]" "$argv[1]"; or problem "Expected $argv[2] in $argv[1]"
 end
 
-echo "Phase 2.1 static source validation"
+echo "Phase 3 static source validation"
 for file in profiledef.sh packages.x86_64 pacman.conf syslinux/syslinux.cfg efiboot/loader/loader.conf
     test -s "$profile/$file"; or problem "Missing profile file $file"
 end
-require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase2\.1"$'
-for package in base archlinux-keyring linux linux-firmware plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
+require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase3"$'
+for package in base archlinux-keyring linux linux-zen linux-firmware firefox mpv flatpak vlc obs-studio gparted timeshift google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
                qt6-declarative qt6-tools qt6-multimedia qt6-multimedia-ffmpeg python python-pillow python-gobject curl cava libnotify libpulse brightnessctl ffmpeg kpackage
     grep -Fxq -- "$package" "$profile/packages.x86_64"; or problem "Missing required package $package"
 end
@@ -93,7 +93,9 @@ awk '
     END {
         if (!(jobs["mount"] && jobs["mount"] < jobs["unpackfs"] &&
               jobs["unpackfs"] < jobs["shellprocess"] &&
-              jobs["shellprocess"] < jobs["users"] &&
+              jobs["shellprocess"] < jobs["initcpiocfg"] &&
+              jobs["initcpiocfg"] < jobs["shellprocess@arco-kernels"] &&
+              jobs["shellprocess@arco-kernels"] < jobs["users"] &&
               jobs["users"] < jobs["displaymanager"] &&
               jobs["displaymanager"] < jobs["services-systemd"] &&
               jobs["services-systemd"] < jobs["bootloader"] &&
@@ -116,6 +118,10 @@ for asset in slideshow.qml mountain-ridge.jpg alpine-lake.jpg
     test -s "$installer/branding/arco-raniel/$asset"; or problem "Missing Calamares slideshow asset $asset"
 end
 require_line "$installer/settings.conf" '^dont-chroot: false$'
+set -l kernels "$installer/modules/shellprocess@arco-kernels.conf"
+require_line "$kernels" 'mkinitcpio -p linux"'
+require_line "$kernels" 'mkinitcpio -p linux-zen"'
+require_line "$installer/settings.conf" '^  config: shellprocess@arco-kernels\.conf$'
 set -l cleanup "$installer/modules/shellprocess@arco-cleanup.conf"
 require_line "$cleanup" '^dontChroot: true$'
 require_line "$cleanup" '^ +test ! "\$\{ROOT\}" -ef / &&$'
@@ -210,7 +216,7 @@ function audit_iso --argument-names iso scratch image
         problem "ISO payload contains suspected private files"
     end
     # Compare critical files byte-for-byte, which also catches a stale ISO.
-    for member in etc/calamares/settings.conf etc/calamares/modules/shellprocess@arco-cleanup.conf \
+    for member in etc/calamares/settings.conf etc/calamares/modules/shellprocess@arco-kernels.conf etc/calamares/modules/shellprocess@arco-cleanup.conf \
                   etc/calamares/branding/arco-raniel/slideshow.qml etc/calamares/branding/arco-raniel/mountain-ridge.jpg \
                   etc/calamares/branding/arco-raniel/alpine-lake.jpg \
                   etc/calamares/modules/users.conf etc/sddm.conf.d/10-arco-raniel-autologin.conf \
