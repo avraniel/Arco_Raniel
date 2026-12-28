@@ -125,6 +125,10 @@ inventory_repo
 if $build_custom; then
     for pkg in wallpaper-cache audio-converter-pro proconvert-studio; do
         [[ ! ${inventory[$pkg]+present} ]] || continue
+        if [[ $pkg == audio-converter-pro || $pkg == proconvert-studio ]]; then
+            [[ ${inventory[python-customtkinter]+present} ]] && pacman -Q python-customtkinter >/dev/null 2>&1 ||
+                fail 'prepare and stage python-customtkinter, and install it in the dedicated package build environment first; see docs/PHASE3-FIXED-APPS.md#customtkinter-dependency-recovery'
+        fi
         say "Building pinned recipe: $pkg"
         build_dir="$(mktemp -d "$ROOT/work/pkg-$pkg.XXXXXXXX")"
         cp -- "$ROOT/packages/phase3/$pkg/PKGBUILD" "$build_dir/"
