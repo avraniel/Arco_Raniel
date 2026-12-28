@@ -1,0 +1,43 @@
+# Local Arch package recipe; pinned sources, review and test before ISO release.
+pkgname=proconvert-studio
+pkgver=2.0.0
+pkgrel=1
+pkgdesc='PDF conversion and editing workspace'
+arch=('any')
+url='https://github.com/avraniel/PDF_converter'
+license=('MIT')
+depends=('python' 'tk' 'python-customtkinter' 'python-pillow' 'python-pymupdf' 'python-qrcode' 'python-cryptography' 'poppler' 'tesseract')
+optdepends=('python-pdf2docx: PDF to Word conversion' 'python-pptx: PowerPoint workflows' 'python-docx: Word workflows' 'python-pytesseract: OCR' 'python-pdf2image: PDF image conversion and OCR' 'python-deep-translator: translation' 'libreoffice-fresh: office conversion')
+makedepends=('git')
+_commit=1d22d26696bc078f8add450de2d03f9ee2d409d0
+source=("git+${url}.git#commit=${_commit}")
+sha256sums=('SKIP')
+prepare() {
+    cd "$srcdir/PDF_converter"
+    # Make the config independent of the working directory.
+    grep -Fxq 'CONFIG_FILE = "proconvert_config.json"' proconvert_studio.py
+    sed -i 's|^CONFIG_FILE = "proconvert_config.json"$|CONFIG_FILE = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")) / "proconvert-studio" / "proconvert_config.json"\nCONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)|' proconvert_studio.py
+}
+check() {
+    cd "$srcdir/PDF_converter"
+    python -m py_compile proconvert_studio.py
+}
+package() {
+    cd "$srcdir/PDF_converter"
+    install -Dm644 proconvert_studio.py "$pkgdir/usr/share/$pkgname/proconvert_studio.py"
+    install -m644 phone_scan.py scanner.html "$pkgdir/usr/share/$pkgname/"
+    install -Dm644 licence "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
+    printf '%s\n' '#!/bin/sh' 'exec /usr/bin/python /usr/share/proconvert-studio/proconvert_studio.py "$@"' > "$pkgdir/usr/bin/$pkgname"
+    chmod 755 "$pkgdir/usr/bin/$pkgname"
+    cat > "$pkgdir/usr/share/applications/$pkgname.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=ProConvert Studio
+Exec=proconvert-studio
+Icon=application-pdf
+Terminal=false
+Categories=Office;Utility;
+StartupNotify=true
+DESKTOP
+}
