@@ -20,7 +20,7 @@ Usage: bash build.sh [--check] [--install-deps] [--packages-from DIR] [--build-c
 
 No third-party AUR recipe is fetched or executed automatically. Review and build missing
 third-party packages separately. A fresh clone alone lacks those archives.
-Output: out/build.XXXXXXXX/ (ISO, SHA256SUMS, build and audit logs).
+Output: out/build.XXXXXXXX/ (ISO, SHA256SUMS, package manifest, build and audit logs).
 HELP
 }
 check=false
@@ -160,10 +160,14 @@ ARCO_ISO_OUTPUT_DIR="$run_dir" fish "$ROOT/scripts/build-iso.fish" 2>&1 | tee "$
 isos=("$run_dir"/*.iso)
 (("${#isos[@]}" == 1)) && [[ -s ${isos[0]} ]] || fail "expected exactly one nonempty ISO in $run_dir"
 iso="${isos[0]}"
+say 'Exporting the installed package manifest'
+xorriso -report_about WARNING -osirrox on -indev "$iso" \
+    -extract /arch/pkglist.x86_64.txt "$run_dir/pkglist.x86_64.txt"
+[[ -s $run_dir/pkglist.x86_64.txt ]] || fail 'the ISO package manifest is empty'
 say 'Generating SHA-256 checksum'
 (cd -- "$run_dir"; sha256sum -- "${iso##*/}" > SHA256SUMS)
 say 'Auditing the generated ISO'
 fish "$ROOT/scripts/validate.fish" --iso "$iso" 2>&1 | tee "$run_dir/audit.log"
 printf '\nISO build and artifact audit passed: %s\n' "$iso"
-printf 'Checksum: %s/SHA256SUMS\nLogs: %s/{build,audit}.log\n' "$run_dir" "$run_dir"
+printf 'Checksum: %s/SHA256SUMS\nManifest: %s/pkglist.x86_64.txt\nLogs: %s/{build,audit}.log\n' "$run_dir" "$run_dir" "$run_dir"
 printf 'Next: boot and install in fresh BIOS and UEFI test VMs, then boot both installed kernels.\n'
