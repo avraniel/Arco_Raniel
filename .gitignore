@@ -12,3 +12,6 @@ archiso/airootfs/opt/arco-raniel/repo/
 packages/aur-sources/*/src/
 packages/aur-sources/*/pkg/
 packages/aur-sources/*/*.tar.*
+
+# Single-entry builder outputs and logs
+out/build.*/
