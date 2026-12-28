@@ -1,0 +1,41 @@
+# Local Arch package recipe; pinned sources, review and test before ISO release.
+pkgname=audio-converter-pro
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Desktop audio conversion utility'
+arch=('any')
+url='https://github.com/avraniel/audio_converter_pro'
+license=('GPL-3.0-only')
+depends=('python' 'tk' 'python-customtkinter' 'python-pillow' 'python-mutagen' 'ffmpeg')
+makedepends=('git')
+_commit=59f8016ed0bcd9728a11775d4f4c284f355472f1
+source=("git+${url}.git#commit=${_commit}")
+sha256sums=('SKIP')
+prepare() {
+    cd "$srcdir/audio_converter_pro"
+    # Do not let an installed application fetch Python packages at launch.
+    grep -Fxq 'check_and_install_dependencies()' audio_converter_pro.py
+    sed -i '/^check_and_install_dependencies()$/d' audio_converter_pro.py
+}
+check() {
+    cd "$srcdir/audio_converter_pro"
+    python -m py_compile audio_converter_pro.py
+}
+package() {
+    cd "$srcdir/audio_converter_pro"
+    install -Dm644 audio_converter_pro.py "$pkgdir/usr/share/$pkgname/audio_converter_pro.py"
+    install -Dm644 license "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
+    printf '%s\n' '#!/bin/sh' 'exec /usr/bin/python /usr/share/audio-converter-pro/audio_converter_pro.py "$@"' > "$pkgdir/usr/bin/$pkgname"
+    chmod 755 "$pkgdir/usr/bin/$pkgname"
+    cat > "$pkgdir/usr/share/applications/$pkgname.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Audio Converter Pro
+Exec=audio-converter-pro
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupNotify=true
+DESKTOP
+}
