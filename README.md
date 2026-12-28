@@ -39,6 +39,20 @@
 
 **Actual screenshots are not included yet.** Once a Phase 2.1 live session and installed desktop are verified, add real captures here: desktop overview, Raniel Shell controls, and the Calamares installer. Avoid substituting mockups for actual screenshots without labeling them.
 
+## Phase 3 development — Quick ISO Builder
+
+The [Phase 3 development branch](https://github.com/avraniel/Arco_Raniel/tree/feature/phase3-fixed-apps-dual-kernel) introduces the fixed application suite, Linux + Linux Zen, and a single Bash build entrypoint. The main branch remains Phase 2.1; Phase 3 is not a tested ISO release.
+
+On an x86_64 Arch Linux build machine:
+
+```bash
+git clone --branch feature/phase3-fixed-apps-dual-kernel https://github.com/avraniel/Arco_Raniel.git
+cd Arco_Raniel
+bash build.sh
+```
+
+**First-build prerequisite:** prepare the reviewed local package archives. The clone does not include them. The script supports `--packages-from DIR` to import packages and `--build-custom` to build the pinned Raniel recipes. Run `bash build.sh --help` for preflight and dependency options; see the [Phase 3 build instructions](https://github.com/avraniel/Arco_Raniel/tree/feature/phase3-fixed-apps-dual-kernel#build-your-own-iso) before running the build.
+
 ## Build your own ISO
 
 **Target environment:** an Arch Linux build machine with working `sudo`, `fish`, `archiso`, `rsync`, and the repository's required local package artifacts. See the [complete testing guide](docs/PHASE2.1-TESTING.md) before building.
