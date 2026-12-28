@@ -1,33 +1,37 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "Preparing Arco_Raniel installed kernel..."
+fail() { echo "Arco_Raniel kernel setup: $*" >&2; exit 1; }
+[[ $EUID == 0 ]] && systemd-detect-virt --chroot || fail 'expected the Calamares target chroot'
+! mountpoint -q /run/archiso/bootmnt || fail 'live media is mounted in target'
 
-# Remove ArchISO-only mkinitcpio configuration.
+# Resolve each kernel from its own installed package, never by directory order.
+declare -A images
+for pkg in linux linux-zen; do
+    pacman -Q "$pkg" >/dev/null || fail "missing kernel package $pkg"
+    files="$(pacman -Qlq "$pkg")" || fail "could not query $pkg"
+    mapfile -t kernels < <(printf '%s\n' "$files" | grep -E '^/usr/lib/modules/[^/]+/vmlinuz$')
+    [[ ${#kernels[@]} == 1 && -r ${kernels[0]} && -s ${kernels[0]} ]] ||
+        fail "expected exactly one kernel image for $pkg"
+    dir="${kernels[0]%/vmlinuz}"
+    [[ -f "$dir/pkgbase" && $(<"$dir/pkgbase") == "$pkg" ]] ||
+        fail "package base does not match $pkg"
+    images["$pkg"]="${kernels[0]}"
+done
+[[ ${images[linux]} != "${images[linux-zen]}" ]] || fail 'kernel paths are identical'
+
+# Replace the live preset and make separate installed presets for both kernels.
 rm -f /etc/mkinitcpio.conf.d/archiso.conf
-
-# Find the kernel image shipped by the installed linux package.
-kernel="$(find /usr/lib/modules -mindepth 2 -maxdepth 2 -type f -name vmlinuz -print -quit)"
-
-if [[ -z "${kernel}" || ! -r "${kernel}" ]]; then
-    echo "ERROR: installed Linux kernel image was not found." >&2
-    exit 1
-fi
-
-mkdir -p /boot
-cp -f "${kernel}" /boot/vmlinuz-linux
-
-# Replace the ArchISO preset with a normal installed-system preset.
-cat > /etc/mkinitcpio.d/linux.preset <<PRESET
+mkdir -p /boot /etc/mkinitcpio.d
+for pkg in linux linux-zen; do
+    install -m 0644 "${images[$pkg]}" "/boot/vmlinuz-$pkg"
+    cat > "/etc/mkinitcpio.d/$pkg.preset" <<PRESET
 ALL_config="/etc/mkinitcpio.conf"
-ALL_kver="/boot/vmlinuz-linux"
-
+ALL_kver="/boot/vmlinuz-$pkg"
 PRESETS=("default" "fallback")
-
-default_image="/boot/initramfs-linux.img"
-
-fallback_image="/boot/initramfs-linux-fallback.img"
+default_image="/boot/initramfs-$pkg.img"
+fallback_image="/boot/initramfs-$pkg-fallback.img"
 fallback_options="-S autodetect"
 PRESET
-
-echo "Kernel prepared: ${kernel} -> /boot/vmlinuz-linux"
+    echo "Kernel prepared: ${images[$pkg]} -> /boot/vmlinuz-$pkg"
+done
