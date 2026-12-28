@@ -61,7 +61,7 @@ If you have the reviewed package folder from an earlier build, import it directl
 bash build.sh --packages-from /path/to/reviewed-packages --build-custom
 ```
 
-`--build-custom` builds missing pinned package recipes for Wallpaper Cache, Audio Converter Pro and ProConvert Studio (review them first; makepkg may prompt to install dependencies). It does not resolve or build arbitrary AUR dependencies. Do not copy the full pacman cache or mixed package versions into the local repository.
+`--build-custom` builds missing pinned package recipes for Wallpaper Cache, Audio Converter Pro and ProConvert Studio (review them first; makepkg may prompt to install dependencies). Before building Audio Converter Pro and ProConvert Studio, prepare the [pinned CustomTkinter dependency recipe](packages/phase3/python-customtkinter/PKGBUILD) using the [dependency recovery guide](docs/PHASE3-FIXED-APPS.md#customtkinter-dependency-recovery). It does not resolve or build arbitrary AUR dependencies. Do not copy the full pacman cache or mixed package versions into the local repository.
 
 Optional commands:
 
