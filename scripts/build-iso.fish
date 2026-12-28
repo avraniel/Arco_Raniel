@@ -4,6 +4,16 @@ set -l PROFILE "$ROOT/archiso"
 set -l OUT "$ROOT/out"
 set -l REPO "$ROOT/packages/local-repo/x86_64"
 
+# The Bash entrypoint creates a unique output directory to avoid overwriting ISOs.
+if set -q ARCO_ISO_OUTPUT_DIR
+    set -l override (realpath -e -- "$ARCO_ISO_OUTPUT_DIR"); or exit 1
+    if not test -d "$override"; or not test (dirname -- "$override") = "$ROOT/out"; or not string match -q 'build.*' (basename -- "$override")
+        echo "Invalid wrapper output directory" >&2
+        exit 1
+    end
+    set OUT "$override"
+end
+
 if not command -q mkarchiso
     echo "Missing mkarchiso. Install it with: sudo pacman -S --needed archiso"
     exit 1
