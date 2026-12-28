@@ -1,0 +1,29 @@
+# Arco Raniel: reproducible source recipe for the two Tk-based custom apps.
+pkgname=python-customtkinter
+pkgver=5.2.2
+pkgrel=1
+pkgdesc='Customizable Python UI library based on Tkinter'
+arch=('any')
+url='https://customtkinter.tomschimansky.com/'
+license=('MIT')
+depends=('python' 'tk' 'python-darkdetect' 'python-packaging' 'python-pillow' 'python-typing_extensions')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://pypi.org/packages/source/c/customtkinter/customtkinter-${pkgver}.tar.gz")
+# Published PyPI SHA-256 for the 5.2.2 source distribution.
+sha256sums=('fd8db3bafa961c982ee6030dba80b4c2e25858630756b513986db19113d8d207')
+
+build() {
+    cd "$srcdir/customtkinter-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    cd "$srcdir/customtkinter-$pkgver"
+    python -c "import customtkinter; assert customtkinter.__version__ == '$pkgver'"
+}
+
+package() {
+    cd "$srcdir/customtkinter-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
