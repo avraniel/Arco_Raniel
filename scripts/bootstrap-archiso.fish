@@ -36,10 +36,10 @@ sort -u "$PROFILE/packages.x86_64" -o "$PROFILE/packages.x86_64"
 
 # Branding identifiers in profiledef.sh.
 sed -i \
-    -e 's/^iso_name=.*/iso_name="arco_raniel"/' \
-    -e 's/^iso_label=.*/iso_label="ARCO_RANIEL_1_0"/' \
+    -e 's/^iso_name=.*/iso_name="arco_raniel-phase3.3"/' \
+    -e 's/^iso_label=.*/iso_label="ARCO_RANIEL_3_3"/' \
     -e 's/^iso_publisher=.*/iso_publisher="Arco_Raniel"/' \
-    -e 's/^iso_application=.*/iso_application="Arco_Raniel KDE Live ISO"/' \
+    -e 's/^iso_application=.*/iso_application="Arco_Raniel Phase 3.3 KDE (Linux Zen) Live ISO"/' \
     "$PROFILE/profiledef.sh"
 
 echo "✓ Archiso releng profile bootstrapped."

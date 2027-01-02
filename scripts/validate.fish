@@ -15,12 +15,13 @@ function require_line
     grep -Eq -- "$argv[2]" "$argv[1]"; or problem "Expected $argv[2] in $argv[1]"
 end
 
-echo "Phase 3.1 static source validation"
+echo "Phase 3.3 static source validation"
+python3 "$root/scripts/check-shortcuts.py"; or problem "Invalid desktop shortcuts"
 for file in profiledef.sh packages.x86_64 pacman.conf syslinux/syslinux.cfg efiboot/loader/loader.conf
     test -s "$profile/$file"; or problem "Missing profile file $file"
 end
-require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase3\.1"$'
-for package in base archlinux-keyring linux-zen linux-firmware firefox mpv flatpak vlc obs-studio gparted timeshift google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio fastfetch btop kdenlive gimp libreoffice-fresh plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
+require_line "$profile/profiledef.sh" '^iso_name="arco_raniel-phase3\.3"$'
+for package in zoom zapzap thunar kitty dolphin viber eza lazygit pipewire pipewire-pulse pipewire-alsa wireplumber plasma-nm plasma-pa sof-firmware wpa_supplicant base archlinux-keyring linux-zen linux-firmware firefox mpv flatpak vlc obs-studio gparted timeshift google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio fastfetch btop kdenlive gimp libreoffice-fresh plasma-meta sddm quickshell-git calamares sudo fish networkmanager konsole neo-candy-icons-git neo-candy-papirus-carmine-icons-git \
                qt6-declarative qt6-tools qt6-multimedia qt6-multimedia-ffmpeg python python-pillow python-gobject curl cava libnotify libpulse brightnessctl ffmpeg kpackage
     grep -Fxq -- "$package" "$profile/packages.x86_64"; or problem "Missing required package $package"
 end
@@ -121,7 +122,7 @@ require_line "$installer/settings.conf" '^dont-chroot: false$'
 set -l kernels "$installer/modules/shellprocess@arco-kernels.conf"
 require_line "$kernels" 'mkinitcpio -p linux-zen"'
 if grep -Fxq linux "$profile/packages.x86_64"
-    problem "Unexpected standard kernel in Phase 3.1 manifest"
+    problem "Unexpected standard kernel in Phase 3.3 manifest"
 end
 test ! -e "$image/etc/mkinitcpio.d/linux.preset"; or problem "Stale standard kernel preset"
 require_line "$image/etc/mkinitcpio.d/linux-zen.preset" 'vmlinuz-linux-zen'
@@ -140,6 +141,38 @@ require_line "$cleanup" '^ +test ! "\$\{ROOT\}" -ef / &&$'
 require_line "$cleanup" '^ +mountpoint -q "\$\{ROOT\}" &&$'
 require_line "$cleanup" '^ +chroot "\$\{ROOT\}" /usr/local/bin/arco-raniel-clean-installed install "\$\{USER\}"$'
 set -l users "$installer/modules/users.conf"
+require_line "$users" '^  shell: /usr/bin/fish$'
+require_line "$installer/modules/services-systemd.conf" 'NetworkManager.service, action: enable, mandatory: true'
+if grep -Eq '^[[:space:]]*- networkcfg$' "$installer/settings.conf"
+    problem "Live network profiles must not be copied to the target"
+end
+set -l wants "$image/etc/systemd/system/multi-user.target.wants"
+test -L "$wants/NetworkManager.service"; or problem "NetworkManager is disabled"
+for service in iwd systemd-networkd
+    test ! -L "$wants/$service.service"; or problem "Competing network service $service"
+end
+test (grep -xc viber "$profile/packages.x86_64") -eq 1; or problem "Expected exactly one Viber"
+require_line "$skel/.config/mimeapps.list" '^inode/directory=org\.kde\.dolphin\.desktop;$'
+require_line "$installer/branding/arco-raniel/branding.desc" '^    version: "3\.3"$'
+require_line "$installer/modules/keyboard.conf" '^guessLayout: false$'
+require_line "$image/etc/X11/xorg.conf.d/00-keyboard.conf" 'Option "XkbLayout" "fr"'
+require_line "$skel/.config/kwinrc" '^karouselEnabled=false$'
+require_line "$skel/.config/kwinrc" '^krohnkiteEnabled=true$'
+require_line "$image/etc/xdg/autostart/arco-wallpaper.desktop" '^Exec=/usr/bin/python /usr/local/lib/arco-wallpaper.py$'
+if grep -Eq '^(activityId|lastScreen)=' "$skel/.config/plasma-org.kde.plasma.desktop-appletsrc" "$skel/.config/plasmashellrc"
+    problem "Captured desktop activity or screen in portable defaults"
+end
+set -l wallpaper /usr/share/wallpapers/ArcoRaniel/default.jpg
+grep -Fq "file://$wallpaper" "$image/usr/local/lib/arco-wallpaper.py"; or problem "Missing Plasma wallpaper initializer"
+test -s "$image$wallpaper"; or problem "Missing desktop wallpaper"
+for config in plasma-org.kde.plasma.desktop-appletsrc plasmashellrc kscreenlockerrc
+    grep -Fxq "Image=file://$wallpaper" "$skel/.config/$config"; or problem "Wallpaper mismatch in $config"
+end
+grep -Fxq "background=$wallpaper" "$image/usr/share/sddm/themes/breeze/theme.conf.user"; or problem "SDDM wallpaper mismatch"
+for config in kitty/kitty.conf kitty/dank-theme.conf kitty/dank-tabs.conf fish/conf.d/kiro-aliases.fish
+    cmp -s "$root/overlay/kde-defaults/.config/$config" "$skel/.config/$config"; or problem "Stale or missing $config"
+end
+fish -n "$skel/.config/fish/conf.d/kiro-aliases.fish"; or problem "Invalid Kiro aliases"
 require_line "$users" '^doAutologin:[[:space:]]+false$'
 require_line "$users" '^displayAutologin:[[:space:]]+true$'
 require_line "$users" '^ +forbidden_names: \[ root, liveuser \]$'
@@ -206,10 +239,18 @@ if not command -q xorriso; or not command -q unsquashfs
 end
 set -l iso (realpath -e -- "$argv[2]"); or exit 1
 set -l scratch (mktemp -d "$root/out/.validate-iso.XXXXXXXX"); or exit 1
-function audit_iso --argument-names iso scratch image
+function audit_iso --argument-names iso scratch image root
     set -l payload "$scratch/airootfs.sfs"
     xorriso -report_about WARNING -osirrox on -indev "$iso" -extract /arch/x86_64/airootfs.sfs "$payload"; or return 1
     unsquashfs -lln "$payload" > "$scratch/paths"; or return 1
+
+    set -l app usr/share/proconvert-studio
+    unsquashfs -no-progress -d "$scratch/app" "$payload" "$app"; or return 1
+    python3 "$root/scripts/proconvert-wheels.py" "$scratch/app/$app"; or return 1
+
+    # Check the shipped libraries, including dynamically loaded installer modules.
+    unsquashfs -no-progress -d "$scratch/elf" "$payload" usr/bin/calamares 'usr/lib/*.so*' usr/lib/libproxy usr/lib/calamares/modules; or return 1
+    python3 "$root/scripts/check-calamares.py" "$scratch/elf"; or return 1
 
     # These are generated by ArchISO from profiledef.sh, not the source file ownership.
     require_line "$scratch/paths" '^-r--------[[:space:]]+0/0 .* squashfs-root/etc/shadow$'
@@ -232,7 +273,11 @@ function audit_iso --argument-names iso scratch image
                   etc/calamares/branding/arco-raniel/slideshow.qml etc/calamares/branding/arco-raniel/mountain-ridge.jpg \
                   etc/calamares/branding/arco-raniel/alpine-lake.jpg \
                   etc/calamares/modules/users.conf etc/sddm.conf.d/10-arco-raniel-autologin.conf \
-                  etc/skel/.config/kdeglobals etc/skel/.config/fish/conf.d/arco-raniel-abbreviations.fish \
+                  etc/calamares/modules/services-systemd.conf etc/sddm.conf.d/20-arco-raniel-theme.conf \
+                  usr/share/sddm/themes/breeze/theme.conf.user usr/share/wallpapers/ArcoRaniel/default.jpg \
+                  etc/skel/.config/kitty/kitty.conf etc/skel/.config/kitty/dank-theme.conf etc/skel/.config/kitty/dank-tabs.conf \
+                  etc/skel/.config/kscreenlockerrc etc/skel/.config/mimeapps.list etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc \
+                  etc/skel/.config/fish/conf.d/kiro-aliases.fish etc/skel/.config/kdeglobals etc/skel/.config/fish/conf.d/arco-raniel-abbreviations.fish \
                   etc/skel/.config/autostart/raniel-shell.desktop etc/skel/.config/quickshell/raniel-shell/shell.qml \
                   usr/local/bin/arco-raniel-clean-installed usr/local/bin/arco-raniel-prepare-target
         unsquashfs -cat "$payload" "$member" > "$scratch/member"; or return 1
@@ -251,6 +296,11 @@ function audit_iso --argument-names iso scratch image
         test -s "$scratch/$bootfile"; or problem "Empty Zen boot artifact $bootfile"
     end
     xorriso -report_about WARNING -osirrox on -indev "$iso" -extract /arch/pkglist.x86_64.txt "$scratch/pkglist"; or return 1
+    set -l conversion (sed -n '/^# ProConvert offline/,$p' "$root/archiso/packages.x86_64" | grep -E '^[a-z0-9_-]+$')
+    for pkg in proconvert-studio $conversion zoom zapzap kitty thunar viber dolphin fish networkmanager pipewire pipewire-pulse wireplumber
+        test (grep -c "^$pkg " "$scratch/pkglist") -eq 1; or problem "Expected one $pkg in ISO"
+    end
+    require_line "$scratch/pkglist" '^calamares 3\.4\.2-3$'
     require_line "$scratch/pkglist" '^linux-zen[[:space:]]'
     if grep -Eq '^linux[[:space:]]' "$scratch/pkglist"
         problem "Unexpected standard Linux in ISO package inventory"
@@ -259,7 +309,8 @@ function audit_iso --argument-names iso scratch image
     require_line "$scratch/boot" 'El Torito boot img.*BIOS.* y '
     require_line "$scratch/boot" 'El Torito boot img.*UEFI.* y '
 end
-audit_iso "$iso" "$scratch" "$image"; or problem "Could not inspect ISO payload"
+audit_iso "$iso" "$scratch" "$image" "$root"; or problem "Could not inspect ISO payload"
+test ! -d "$scratch/elf"; or chmod u+w "$scratch/elf"; or exit 1
 rm -rf -- "$scratch"; or exit 1
 if test $validation_failed -ne 0
     exit 1

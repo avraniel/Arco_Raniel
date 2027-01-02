@@ -15,3 +15,4 @@ packages/aur-sources/*/*.tar.*
 
 # Single-entry builder outputs and logs
 out/build.*/
+archiso/airootfs/usr/share/proconvert-studio/

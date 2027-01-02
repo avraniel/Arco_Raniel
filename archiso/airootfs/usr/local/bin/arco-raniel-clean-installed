@@ -154,6 +154,18 @@ if [[ $sudo_policy == *NOPASSWD:* || $sudo_policy == *'!authenticate'* ]]; then
 fi
 sudo -l -U "$admin" -- /usr/bin/whoami >/dev/null
 if [[ $mode == install ]]; then
+    [[ $shell == /usr/bin/fish ]] || fail 'Calamares did not select Fish'
+    useradd -D -s /usr/bin/fish
+    # Calamares may temporarily replace resolv.conf while chrooted.
+    ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+    for unit in NetworkManager systemd-resolved; do
+        [[ -L /etc/systemd/system/multi-user.target.wants/$unit.service ]] ||
+            fail "$unit is not enabled"
+    done
+    for unit in sockets.target.wants/{pipewire,pipewire-pulse}.socket pipewire.service.wants/wireplumber.service; do
+        [[ -e /etc/systemd/user/$unit || -e /usr/lib/systemd/user/$unit ]] ||
+            fail "Missing audio activation link $unit"
+    done
     if pacman -Q linux >/dev/null 2>&1; then
         fail 'unexpected standard Linux package in the single-Zen installation'
     fi
@@ -166,7 +178,9 @@ if [[ $mode == install ]]; then
             fail "GRUB entry missing for $pkg"
     done
     [[ -f /usr/share/wayland-sessions/plasma.desktop ]] || fail 'Plasma Wayland session is missing'
-    for desktop_file in .config/kdeglobals .config/kwinrc \
+    for desktop_file in .config/kitty/{kitty,dank-tabs,dank-theme}.conf .config/mimeapps.list \
+                        .config/fish/conf.d/{arco-raniel-abbreviations,kiro-aliases}.fish \
+                        .config/kscreenlockerrc .config/kdeglobals .config/kwinrc \
                         .config/plasma-org.kde.plasma.desktop-appletsrc \
                         .config/autostart/raniel-shell.desktop \
                         .config/quickshell/raniel-shell/shell.qml; do

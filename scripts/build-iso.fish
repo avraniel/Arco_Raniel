@@ -24,7 +24,7 @@ if not test -f "$PROFILE/profiledef.sh"
 end
 # Required personal-build packages must be reviewed and staged first.
 # Do not silently drop requested applications or download unreviewed binaries.
-for pkg in google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio
+for pkg in calamares viber zapzap zoom google-chrome visual-studio-code-bin wallpaper-cache audio-converter-pro proconvert-studio
     set -l archives "$REPO/$pkg-"*.pkg.tar.zst
     set -l matches 0
     for archive in $archives
@@ -50,11 +50,13 @@ if not test -f "$REPO/arco-raniel.db"
 end
 fish "$ROOT/scripts/sync-overlay.fish"; or exit 1
 fish "$ROOT/scripts/inject-local-repo.fish"; or exit 1
+python3 "$ROOT/scripts/proconvert-wheels.py"; or exit 1
+python3 "$ROOT/scripts/preflight-33.py"; or exit 1
 fish "$ROOT/scripts/validate.fish"; or exit 1
 
 mkdir -p "$OUT" "$ROOT/work"; or exit 1
 # Failed builds can leave mounts in their work directories. Use a fresh directory.
-set -l WORK (mktemp -d "$ROOT/work/phase3.1.XXXXXXXX"); or exit 1
+set -l WORK (mktemp -d "$ROOT/work/phase3.3.XXXXXXXX"); or exit 1
 set -l BUILD_CONF (mktemp "$ROOT/work/pacman.XXXXXXXX"); or exit 1
 begin
     printf '%s\n' '[arco-raniel]' 'SigLevel = Optional TrustAll' "Server = file://$REPO" ''

@@ -17,6 +17,7 @@ Duration=400
 [Plugins]
 blurEnabled=true
 krohnkiteEnabled=true
+karouselEnabled=false
 kwin4_effect_geometry_changeEnabled=true
 kwin6_effect_tvEnabled=true
 magiclampEnabled=true

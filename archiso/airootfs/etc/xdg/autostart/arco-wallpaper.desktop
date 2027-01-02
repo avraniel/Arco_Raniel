@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Arco Raniel desktop wallpaper defaults
+OnlyShowIn=KDE;
+Exec=/usr/bin/python /usr/local/lib/arco-wallpaper.py
+NoDisplay=true

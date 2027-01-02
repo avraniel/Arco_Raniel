@@ -73,7 +73,7 @@ Item {
 
         name: "KrohnkiteFocusRight";
         text: "Krohnkite: Focus Right";
-        sequence: "Meta+L";
+        sequence: "Meta+Alt+Shift+L";
     }
     function getShiftDown() {
         return shiftDown;
@@ -173,7 +173,7 @@ Item {
 
         name: "KrohnkiteDecrease";
         text: "Krohnkite: Decrease";
-        sequence: "Meta+D";
+        sequence: "Meta+Alt+Shift+D";
     }
     function getToggleFloat() {
         return toggleFloat;
@@ -253,7 +253,7 @@ Item {
 
         name: "KrohnkiteTileLayout";
         text: "Krohnkite: Tile Layout";
-        sequence: "Meta+T";
+        sequence: "Meta+Ctrl+Shift+T";
     }
     function getMonocleLayout() {
         return monocleLayout;

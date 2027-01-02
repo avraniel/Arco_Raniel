@@ -15,9 +15,6 @@ if status is-interactive
     abbr --add gco 'git checkout'
     abbr --add gsh 'git show'
 
-    abbr --add l 'ls'
-    abbr --add ll 'ls -l'
-    abbr --add la 'ls -a'
     abbr --add lla 'ls -la'
 
     # Kernel management: keep existing user/Kiro commands when present.

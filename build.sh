@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arco Raniel Phase 3.1 – guarded single-entry ISO builder.
+# Arco Raniel Phase 3.3 – guarded single-entry ISO builder.
 set -Eeuo pipefail
 shopt -s nullglob
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -47,14 +47,14 @@ fi
 # shellcheck disable=SC1091
 . /etc/os-release
 [[ ${ID:-} == arch && $(uname -m) == x86_64 ]] || fail 'an x86_64 Arch Linux build host is required'
-[[ -f $ROOT/archiso/profiledef.sh && -s $REQUIRED ]] || fail 'incomplete Phase 3.1 checkout'
+[[ -f $ROOT/archiso/profiledef.sh && -s $REQUIRED ]] || fail 'incomplete Phase 3.3 checkout'
 if $install_deps; then
     command -v sudo >/dev/null || fail 'sudo is required'
     say 'Updating Arch and installing build tools (pacman will ask for approval)'
-    sudo pacman -Syu --needed archiso fish rsync libarchive xorriso squashfs-tools git base-devel sudo util-linux
+    sudo pacman -Syu --needed archiso python binutils fish rsync libarchive xorriso squashfs-tools git base-devel sudo util-linux
 fi
 missing_tools=()
-for cmd in mkarchiso fish rsync bsdtar xorriso unsquashfs git pacman repo-add makepkg sudo unshare flock sha256sum df; do
+for cmd in mkarchiso python3 readelf fish rsync bsdtar xorriso unsquashfs git pacman repo-add makepkg sudo unshare flock sha256sum df; do
     command -v "$cmd" >/dev/null || missing_tools+=("$cmd")
 done
 (("${#missing_tools[@]}" == 0)) || fail "missing tools: ${missing_tools[*]}; rerun with --install-deps or install them yourself"
@@ -152,7 +152,9 @@ if (("${#missing_packages[@]}" > 0)); then
     fail 'stage these packages in packages/local-repo/x86_64/ or use --packages-from DIR; see docs/PHASE3-FIXED-APPS.md'
 fi
 say 'Required local-package inventory is complete'
+(cd "$REPO" && sha256sum -c "$ROOT/packages/manifests/phase3.2/reviewed.sha256") || fail "reviewed archive mismatch"
 if $check; then
+    python3 "$ROOT/scripts/preflight-33.py"
     printf 'Host and package inventory preflight passed. No source/ISO was modified or built.\n'
     exit 0
 fi

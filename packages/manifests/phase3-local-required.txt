@@ -13,3 +13,7 @@ audio-converter-pro
 proconvert-studio
 # Required transitive dependency for both Tk applications
 python-customtkinter
+
+# Phase 3.2 reviewed offline applications
+zoom
+zapzap
